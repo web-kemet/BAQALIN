@@ -1,0 +1,7 @@
+.pos-preview-banner{background:#fef3c7;color:#78350f;text-align:center;font:600 12px/1.6 Inter,sans-serif;padding:4px 8px;letter-spacing:.02em}
+.pv-links{margin-top:12px;font-size:13px}
+.pv-lang{position:fixed;bottom:16px;right:16px}
+.pos-total-row{display:flex;justify-content:space-between;padding:6px 0;font-size:14px}
+.pos-side-actions{display:flex;gap:8px;margin-top:10px}
+.pos-side-actions .btn{flex:1}
+.pos-finish{margin-top:12px;font-weight:700}

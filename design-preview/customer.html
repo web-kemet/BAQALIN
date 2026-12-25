@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer Display (design preview)</title>
+<link rel="stylesheet" href="../resources/bootswatch/flatly/bootstrap.min.css">
+<link rel="stylesheet" href="../public/assets/vendor/tabler-icons/tabler-icons.css">
+<link rel="stylesheet" href="../public/assets/vendor/fonts/inter/inter.css">
+<link rel="stylesheet" href="../public/assets/vendor/fonts/cairo/cairo.css">
+<link id="pos-theme" rel="stylesheet" href="../public/css/custom-pos.css">
+<link rel="stylesheet" href="preview.css">
+</head>
+<body class="cd-body">
+<div class="pos-preview-banner">DESIGN PREVIEW · static mock with sample data</div>
+<div class="cd-shell">
+  <main class="cd-main">
+    <div class="cd-side-title"><span data-i18n="items">Items</span> · <span class="bidi">3</span></div>
+    <div class="cd-items">
+      <div class="cd-items-head"><span class="cd-item-name" data-i18n="item">Item</span><span class="cd-item-qty" data-i18n="qty">Qty</span><span class="cd-item-price" data-i18n="unit">Unit Price</span><span class="cd-item-total" data-i18n="total">Total</span></div>
+      <div class="cd-item-row"><span class="cd-item-name">Espresso Beans 1kg</span><span class="cd-item-qty bidi">2</span><span class="cd-item-price bidi">₺ 459,00</span><span class="cd-item-total bidi">₺ 918,00</span></div>
+      <div class="cd-item-row"><span class="cd-item-name">Ceramic Mug</span><span class="cd-item-qty bidi">1</span><span class="cd-item-price bidi">₺ 120,00</span><span class="cd-item-total bidi">₺ 108,00</span></div>
+      <div class="cd-item-row"><span class="cd-item-name">Paper Filters 100</span><span class="cd-item-qty bidi">1</span><span class="cd-item-price bidi">₺ 45,00</span><span class="cd-item-total bidi">₺ 45,00</span></div>
+    </div>
+    <div class="cd-status"><span class="cd-dot"></span><span data-i18n="live">LIVE</span></div>
+  </main>
+  <aside class="cd-side">
+    <div class="cd-brand"><div class="cd-logo"><i class="ti ti-cash-register"></i></div><div><div class="cd-company">Demo Coffee Shop</div><div class="cd-welcome" data-i18n="welcome">Welcome</div></div></div>
+    <div>
+      <div class="cd-side-title" data-i18n="sub">Subtotal</div>
+      <div class="cd-totals">
+        <div class="cd-total-row"><span class="cd-total-label" data-i18n="sub">Subtotal</span><span class="cd-total-value bidi">₺ 1.071,00</span></div>
+        <div class="cd-total-row"><span class="cd-total-label" data-i18n="tax">Tax</span><span class="cd-total-value bidi">₺ 192,78</span></div>
+      </div>
+    </div>
+    <div class="cd-grand cd-grand-due">
+      <div class="cd-grand-label" data-i18n="due">Total Due</div>
+      <div class="cd-grand-value bidi">₺ 1.263,78</div>
+    </div>
+    <div class="cd-thanks" data-i18n="thanks">Thank you for your purchase!</div>
+    <div class="pos-lang-switch cd-lang-switch">
+      <a class="pos-lang-btn" data-lang="en" href="?lang=en">EN</a><span class="pos-lang-sep"></span>
+      <a class="pos-lang-btn" data-lang="tr" href="?lang=tr">TR</a><span class="pos-lang-sep"></span>
+      <a class="pos-lang-btn" data-lang="ar" href="?lang=ar">AR</a>
+    </div>
+  </aside>
+</div>
+<script src="preview.js"></script>
+</body>
+</html>

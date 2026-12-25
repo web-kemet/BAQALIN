@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Register (design preview)</title>
+<link rel="stylesheet" href="../resources/bootswatch/flatly/bootstrap.min.css">
+<link rel="stylesheet" href="../public/assets/vendor/tabler-icons/tabler-icons.css">
+<link rel="stylesheet" href="../public/assets/vendor/fonts/inter/inter.css">
+<link rel="stylesheet" href="../public/assets/vendor/fonts/cairo/cairo.css">
+<link id="pos-theme" rel="stylesheet" href="../public/css/custom-pos.css">
+<link rel="stylesheet" href="preview.css">
+</head>
+<body>
+<div class="pos-preview-banner">DESIGN PREVIEW · static mock with sample data · not the live OSPOS app</div>
+<div class="pos-layout">
+  <div class="pos-main">
+    <form class="pos-scan-bar panel panel-default" onsubmit="return false">
+      <div class="panel-body">
+        <label class="control-label" data-i18n="scan"></label>
+        <div class="pos-scan-field"><i class="ti ti-scan"></i>
+          <input id="item" class="form-control input-sm pos-scan-input" value="" data-i18n-ph="scan" placeholder="Find or scan item">
+        </div>
+        <button type="button" class="btn btn-info btn-sm"><i class="ti ti-tag"></i>&nbsp;<span data-i18n="newItem">New Item</span></button>
+      </div>
+    </form>
+    <div class="pos-table-card">
+      <table class="sales_table_100 pos-cart-table" id="register">
+        <thead><tr><th></th><th data-i18n="item">Item</th><th data-i18n="price">Price</th><th data-i18n="qty">Qty</th><th data-i18n="disc">Discount</th><th data-i18n="total">Total</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pos-icon-btn pos-icon-delete"><i class="ti ti-trash"></i></span></td>
+              <td>Espresso Beans 1kg <span class="pos-mono bidi">8690000123456</span></td>
+              <td class="bidi">₺ 459,00</td>
+              <td><div class="pos-qty"><button class="pos-qty-btn pos-qty-minus"><i class="ti ti-minus"></i></button><input class="form-control input-sm" value="2"><button class="pos-qty-btn pos-qty-plus"><i class="ti ti-plus"></i></button></div></td>
+              <td class="bidi">0</td>
+              <td class="bidi">₺ 918,00</td></tr>
+          <tr><td><span class="pos-icon-btn pos-icon-delete"><i class="ti ti-trash"></i></span></td>
+              <td>Ceramic Mug <span class="pos-mono bidi">4006381333931</span></td>
+              <td class="bidi">₺ 120,00</td>
+              <td><div class="pos-qty"><button class="pos-qty-btn pos-qty-minus"><i class="ti ti-minus"></i></button><input class="form-control input-sm" value="1"><button class="pos-qty-btn pos-qty-plus"><i class="ti ti-plus"></i></button></div></td>
+              <td class="bidi">10 %</td>
+              <td class="bidi">₺ 108,00</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="pos-side">
+    <div class="pos-side-section pos-card">
+      <div class="pos-side-title" data-i18n="sub">Subtotal</div>
+      <div class="pos-total-row"><span data-i18n="sub">Subtotal</span><span class="bidi">₺ 1.026,00</span></div>
+      <div class="pos-total-row"><span data-i18n="tax">Tax</span><span class="bidi">₺ 184,68</span></div>
+      <div class="pos-grand-total pos-grand-due">
+        <div class="pos-grand-label" data-i18n="amountDue">Amount Due</div>
+        <div class="pos-grand-value bidi">₺ 1.210,68</div>
+      </div>
+    </div>
+    <div class="pos-side-section pos-card">
+      <div class="pos-side-title" data-i18n="pay">Payment</div>
+      <div class="pos-pay-grid">
+        <button class="pos-pay-btn pos-pay-cash"><i class="ti ti-cash"></i><span data-i18n="cash">Cash</span></button>
+        <button class="pos-pay-btn pos-pay-debit"><i class="ti ti-credit-card"></i><span data-i18n="debit">Debit</span></button>
+        <button class="pos-pay-btn pos-pay-credit"><i class="ti ti-credit-card"></i><span data-i18n="credit">Credit</span></button>
+      </div>
+      <label class="control-label" data-i18n="tender">Amount tendered</label>
+      <input class="form-control input-sm bidi" value="1.300,00">
+    </div>
+    <button class="btn btn-success btn-lg btn-block pos-finish" id="finish_sale_button"><i class="ti ti-check"></i>&nbsp;<span data-i18n="finish">Complete Sale</span></button>
+    <div class="pos-side-actions">
+      <button class="btn btn-default btn-sm"><i class="ti ti-player-pause"></i>&nbsp;<span data-i18n="suspend">Suspend</span></button>
+      <button class="btn btn-danger btn-sm"><i class="ti ti-x"></i>&nbsp;<span data-i18n="cancel">Cancel</span></button>
+    </div>
+    <div class="pv-links">
+      <a class="pv-page-link" data-page="customer.html" href="customer.html">Customer Display ↗</a>
+    </div>
+  </div>
+</div>
+
+<div class="pos-lang-switch pv-lang">
+  <a class="pos-lang-btn" data-lang="en" href="?lang=en">EN</a><span class="pos-lang-sep"></span>
+  <a class="pos-lang-btn" data-lang="tr" href="?lang=tr">TR</a><span class="pos-lang-sep"></span>
+  <a class="pos-lang-btn" data-lang="ar" href="?lang=ar">AR</a>
+</div>
+<script src="preview.js"></script>
+</body>
+</html>
