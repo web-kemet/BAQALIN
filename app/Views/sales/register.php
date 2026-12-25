@@ -65,7 +65,9 @@ if (isset($success)) {
 helper('url');
 ?>
 
-<div id="register_wrapper">
+<div class="pos-layout">
+
+<div id="register_wrapper" class="pos-main">
 
     <!-- Top register controls -->
     <?= form_open("$controller_name/changeMode", ['id' => 'mode_form', 'class' => 'form-horizontal panel panel-default']) ?>
@@ -97,7 +99,7 @@ helper('url');
                 <li class="pull-right">
                     <button class="btn btn-default btn-sm modal-dlg" id="show_suspended_sales_button" data-href="<?= esc("$controller_name/suspended") ?>"
                         title="<?= lang(ucfirst($controller_name) . '.suspended_sales') ?>">
-                        <span class="glyphicon glyphicon-align-justify">&nbsp;</span><?= lang(ucfirst($controller_name) . '.suspended_sales') ?>
+                        <i class="ti ti-player-pause"></i>&nbsp;<?= lang(ucfirst($controller_name) . '.suspended_sales') ?>
                     </button>
                 </li>
 
@@ -108,7 +110,7 @@ helper('url');
                     <li class="pull-right">
                         <?= anchor(
                             "$controller_name/manage",
-                            '<span class="glyphicon glyphicon-list-alt">&nbsp;</span>' . lang(ucfirst($controller_name) . '.takings'),
+                            '<i class="ti ti-list"></i>&nbsp;' . lang(ucfirst($controller_name) . '.takings'),
                             array('class' => 'btn btn-primary btn-sm', 'id' => 'sales_takings_button', 'title' => lang(ucfirst($controller_name) . '.takings'))
                         ) ?>
                     </li>
@@ -119,19 +121,20 @@ helper('url');
 
     <?php $tabindex = 0; ?>
 
-    <?= form_open("$controller_name/add", ['id' => 'add_item_form', 'class' => 'form-horizontal panel panel-default']) ?>
+    <?= form_open("$controller_name/add", ['id' => 'add_item_form', 'class' => 'form-horizontal panel panel-default pos-scan-bar']) ?>
         <div class="panel-body form-group">
             <ul>
                 <li class="pull-left first_li">
                     <label for="item" class="control-label"><?= lang(ucfirst($controller_name) . '.find_or_scan_item_or_receipt') ?></label>
                 </li>
-                <li class="pull-left">
-                    <?= form_input(['name' => 'item', 'id' => 'item', 'class' => 'form-control input-sm', 'size' => '50', 'tabindex' => ++$tabindex]) ?>
+                <li class="pull-left pos-scan-field">
+                    <i class="ti ti-scan"></i>
+                    <?= form_input(['name' => 'item', 'id' => 'item', 'class' => 'form-control input-sm pos-scan-input', 'size' => '50', 'tabindex' => ++$tabindex]) ?>
                     <span class="ui-helper-hidden-accessible" role="status"></span>
                 </li>
                 <li class="pull-right">
                     <button id="new_item_button" class="btn btn-info btn-sm pull-right modal-dlg" data-btn-new="<?= lang('Common.new') ?>" data-btn-submit="<?= lang('Common.submit') ?>" data-href="<?= "items/view" ?>" title="<?= lang(ucfirst($controller_name) . ".new_item") ?>">
-                        <span class="glyphicon glyphicon-tag">&nbsp;</span><?= lang(ucfirst($controller_name) . ".new_item") ?>
+                        <i class="ti ti-tag"></i>&nbsp;<?= lang(ucfirst($controller_name) . ".new_item") ?>
                     </button>
                 </li>
             </ul>
@@ -141,7 +144,8 @@ helper('url');
 
     <!-- Sale Items List -->
 
-    <table class="sales_table_100" id="register">
+    <div class="pos-table-card">
+    <table class="sales_table_100 pos-cart-table" id="register">
         <thead>
             <tr>
                 <th style="width: 5%;"><?= lang('Common.delete') ?></th>
@@ -170,7 +174,7 @@ helper('url');
                         <tr>
                             <td>
                                 <?php
-                                echo anchor("$controller_name/deleteItem/$line", '<span class="glyphicon glyphicon-trash"></span>');
+                                echo anchor("$controller_name/deleteItem/$line", '<span class="pos-icon-btn pos-icon-delete"><i class="ti ti-trash"></i></span>');
                                 echo form_hidden('location', (string)$item['item_location']);
                                 echo form_input(['type' => 'hidden', 'name' => 'item_id', 'value' => $item['item_id']]);
                                 ?>
@@ -207,7 +211,11 @@ helper('url');
                                     echo to_quantity_decimals($item['quantity']);
                                     echo form_hidden('quantity', $item['quantity']);
                                 } else {
+                                    echo '<div class="pos-qty">';
+                                    echo '<button type="button" class="pos-qty-btn pos-qty-minus" aria-label="-"><i class="ti ti-minus"></i></button>';
                                     echo form_input(['name' => 'quantity', 'class' => 'form-control input-sm', 'value' => to_quantity_decimals($item['quantity']), 'tabindex' => ++$tabindex, 'onClick' => 'this.select();']);
+                                    echo '<button type="button" class="pos-qty-btn pos-qty-plus" aria-label="+"><i class="ti ti-plus"></i></button>';
+                                    echo '</div>';
                                 }
                                 ?>
                             </td>
@@ -291,11 +299,12 @@ helper('url');
             ?>
         </tbody>
     </table>
+    </div><!-- /.pos-table-card -->
 </div>
 
 <!-- Overall Sale -->
 
-<div id="overall_sale" class="panel panel-default">
+<div id="overall_sale" class="panel panel-default pos-side">
     <div class="panel-body">
         <?= form_open("$controller_name/selectCustomer", ['id' => 'select_customer_form', 'class' => 'form-horizontal']) ?>
             <?php if (isset($customer)) { ?>
@@ -608,6 +617,8 @@ helper('url');
         ?>
     </div>
 </div>
+
+</div><!-- /.pos-layout -->
 
 <script type="text/javascript">
     const keyboardShortcuts = <?= json_encode($keyboardShortcuts ?? []) ?>;

@@ -11,8 +11,19 @@ use Config\OSPOS;
  */
 function current_language_code(bool $load_system_language = false): string
 {
-    $employee = model(Employee::class);
     $config = config(OSPOS::class)->settings;
+
+    // A per-session override lets the cashier switch language on the fly from the
+    // navbar without touching the employee record or the system default.
+    if (!$load_system_language) {
+        $override = session()->get('language_code_override');
+
+        if (is_string($override) && language_code_exists($override)) {
+            return $override;
+        }
+    }
+
+    $employee = model(Employee::class);
 
     if ($employee->is_logged_in() && !$load_system_language) {
         $employee_info = $employee->get_logged_in_employee_info();
@@ -23,6 +34,51 @@ function current_language_code(bool $load_system_language = false): string
     }
 
     return $config['language_code'] ?? DEFAULT_LANGUAGE_CODE;
+}
+
+/**
+ * Validates that a language code maps to an existing Language directory.
+ *
+ * @param string $language_code Candidate language code (e.g. "en", "tr", "ar-LB")
+ */
+function language_code_exists(string $language_code): bool
+{
+    if ($language_code === '' || strpbrk($language_code, '/\\') !== false || str_contains($language_code, '..') || str_contains($language_code, "\0")) {
+        return false;
+    }
+
+    return is_dir(APPPATH . 'Language/' . $language_code);
+}
+
+/**
+ * Whether the given language is written right-to-left. Defaults to the active language.
+ */
+function is_rtl_language(?string $language_code = null): bool
+{
+    $code = strtolower($language_code ?? current_language_code());
+
+    return str_starts_with($code, 'ar')
+        || str_starts_with($code, 'he')
+        || str_starts_with($code, 'fa')
+        || str_starts_with($code, 'ur');
+}
+
+/**
+ * Persists a language choice for the rest of the session.
+ */
+function set_language_override(string $language_code): void
+{
+    if (language_code_exists($language_code)) {
+        session()->set('language_code_override', $language_code);
+    }
+}
+
+/**
+ * Clears a previously stored language override.
+ */
+function clear_language_override(): void
+{
+    session()->remove('language_code_override');
 }
 
 function current_language(bool $load_system_language = false): string

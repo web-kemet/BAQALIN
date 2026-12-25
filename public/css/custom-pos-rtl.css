@@ -1,0 +1,1654 @@
+/* ==========================================================================
+   OSPOS Modern POS Theme  (custom-pos.css)
+   Drop-in enhancement layer on top of Bootstrap 3 + the OSPOS core CSS.
+   Loaded after the concatenated OSPOS bundle.  No external CDN references.
+   The RTL variant is generated with:  npx rtlcss custom-pos.css custom-pos-rtl.css
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Design tokens
+   -------------------------------------------------------------------------- */
+:root {
+    --pos-font: 'Inter', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    --pos-font-rtl: 'Cairo', 'Inter', 'Segoe UI', Tahoma, Arial, sans-serif;
+
+    --pos-primary: #2563eb;
+    --pos-primary-dark: #1d4ed8;
+    --pos-primary-soft: #eff6ff;
+    --pos-success: #16a34a;
+    --pos-success-dark: #15803d;
+    --pos-success-soft: #ecfdf5;
+    --pos-danger: #dc2626;
+    --pos-danger-dark: #b91c1c;
+    --pos-danger-soft: #fef2f2;
+    --pos-warning: #d97706;
+    --pos-warning-soft: #fffbeb;
+    --pos-info: #0891b2;
+    --pos-info-soft: #ecfeff;
+
+    --pos-ink: #0f172a;
+    --pos-ink-soft: #475569;
+    --pos-ink-mute: #94a3b8;
+    --pos-line: #e2e8f0;
+    --pos-line-soft: #eef2f7;
+    --pos-bg: #f4f6fb;
+    --pos-surface: #ffffff;
+    --pos-surface-alt: #f8fafc;
+
+    --pos-radius-sm: 6px;
+    --pos-radius: 8px;
+    --pos-radius-lg: 12px;
+    --pos-radius-xl: 16px;
+
+    --pos-shadow-sm: 0 1px 2px rgba(15, 23, 42, .06), 0 1px 3px rgba(15, 23, 42, .08);
+    --pos-shadow: 0 4px 12px rgba(15, 23, 42, .08), 0 2px 4px rgba(15, 23, 42, .05);
+    --pos-shadow-lg: 0 12px 32px rgba(15, 23, 42, .16);
+    --pos-ring: 0 0 0 3px rgba(37, 99, 235, .22);
+    --pos-ring-success: 0 0 0 3px rgba(22, 163, 74, .22);
+    --pos-ring-danger: 0 0 0 3px rgba(220, 38, 38, .22);
+
+    --pos-topbar-h: 56px;
+    --pos-navbar-h: 60px;
+}
+
+/* RTL: swap the primary typeface while keeping Latin fallbacks. */
+[dir="rtl"] {
+    --pos-font: var(--pos-font-rtl);
+}
+
+/* --------------------------------------------------------------------------
+   2. Base
+   -------------------------------------------------------------------------- */
+html {
+    overflow: auto;
+}
+
+body {
+    font-family: var(--pos-font);
+    color: var(--pos-ink);
+    background-color: var(--pos-bg);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+[dir="rtl"] body {
+    font-family: var(--pos-font-rtl);
+}
+
+h1, h2, h3, h4, h5, h6,
+strong, th {
+    font-weight: 600;
+}
+
+a {
+    color: var(--pos-primary);
+}
+
+/* Numbers, prices, barcodes, dates and SKUs must never mirror in RTL. */
+.bidi,
+.pos-mono,
+.pos-price,
+.pos-qty-input,
+.pos-total,
+.pos-due,
+.pos-change,
+.sale_total,
+.sale_amount_due,
+#sale_total,
+#sale_amount_due,
+.receipt .total,
+.receipt_wrapper_58 .totals_58,
+.item_number,
+.item_number_display {
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   3. Top bar + navigation
+   -------------------------------------------------------------------------- */
+.topbar {
+    background: var(--pos-ink);
+    color: #e2e8f0;
+    min-height: var(--pos-topbar-h);
+    display: flex;
+    align-items: center;
+    box-shadow: var(--pos-shadow-sm);
+}
+
+.topbar .container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.topbar .navbar-left,
+.topbar .navbar-right,
+.topbar .navbar-center {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#liveclock {
+    font-size: 13px;
+    letter-spacing: .02em;
+    color: #cbd5e1;
+    font-variant-numeric: tabular-nums;
+}
+
+.topbar .navbar-center strong {
+    color: #fff;
+    font-size: 16px;
+    letter-spacing: .01em;
+}
+
+.topbar .navbar-right a,
+.topbar .navbar-right button {
+    color: #e2e8f0;
+    font-size: 13px;
+}
+
+.topbar .navbar-right a:hover,
+.topbar .navbar-right button:hover {
+    color: #fff;
+    text-decoration: none;
+}
+
+/* Main navigation bar */
+.navbar.navbar-default {
+    background: var(--pos-surface);
+    border: 0;
+    border-bottom: 1px solid var(--pos-line);
+    border-radius: 0;
+    margin-bottom: 16px;
+    box-shadow: var(--pos-shadow-sm);
+    min-height: var(--pos-navbar-h);
+}
+
+.navbar.navbar-default .navbar-brand {
+    font-weight: 700;
+    letter-spacing: .04em;
+    color: var(--pos-primary);
+    font-size: 18px;
+}
+
+.navbar.navbar-default .navbar-nav > li > a {
+    color: var(--pos-ink-soft);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 12px 14px;
+    border-radius: var(--pos-radius);
+    transition: background-color .15s ease, color .15s ease;
+}
+
+.navbar.navbar-default .navbar-nav > li > a:hover,
+.navbar.navbar-default .navbar-nav > li.active > a {
+    background: var(--pos-primary-soft);
+    color: var(--pos-primary-dark);
+}
+
+.navbar.navbar-default .navbar-nav > li > a img {
+    width: 20px;
+    height: 20px;
+    display: block;
+    margin: 0 auto 2px;
+}
+
+.navbar-default .navbar-toggle {
+    border-color: var(--pos-line);
+    border-radius: var(--pos-radius-sm);
+}
+
+.navbar-default .navbar-toggle .icon-bar {
+    background: var(--pos-ink-soft);
+}
+
+/* --------------------------------------------------------------------------
+   4. Language switcher
+   -------------------------------------------------------------------------- */
+.pos-lang-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    margin: 8px 0;
+    background: rgba(255, 255, 255, .08);
+    border: 1px solid rgba(255, 255, 255, .16);
+    border-radius: 999px;
+}
+
+.pos-lang-switch .pos-lang-btn {
+    border: 0;
+    background: transparent;
+    color: #cbd5e1;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    padding: 5px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color .15s ease, color .15s ease;
+}
+
+.pos-lang-switch .pos-lang-btn:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, .12);
+}
+
+.pos-lang-switch .pos-lang-btn.active {
+    background: var(--pos-primary);
+    color: #fff;
+    box-shadow: var(--pos-shadow-sm);
+}
+
+.pos-lang-switch .pos-lang-sep {
+    width: 1px;
+    height: 16px;
+    background: rgba(255, 255, 255, .18);
+}
+
+/* --------------------------------------------------------------------------
+   5. Panels / cards
+   -------------------------------------------------------------------------- */
+.panel {
+    border: 1px solid var(--pos-line);
+    border-radius: var(--pos-radius-lg);
+    box-shadow: var(--pos-shadow-sm);
+    background: var(--pos-surface);
+}
+
+.panel-default > .panel-heading {
+    background: var(--pos-surface-alt);
+    border-bottom: 1px solid var(--pos-line);
+    border-radius: var(--pos-radius-lg) var(--pos-radius-lg) 0 0;
+    font-weight: 600;
+    color: var(--pos-ink);
+}
+
+.panel-body {
+    padding: 16px;
+}
+
+.pos-card {
+    background: var(--pos-surface);
+    border: 1px solid var(--pos-line);
+    border-radius: var(--pos-radius-lg);
+    box-shadow: var(--pos-shadow-sm);
+}
+
+.pos-card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--pos-line-soft);
+    font-weight: 600;
+    color: var(--pos-ink);
+}
+
+.pos-card-header .ti {
+    color: var(--pos-primary);
+    font-size: 20px;
+}
+
+/* --------------------------------------------------------------------------
+   6. Forms & inputs
+   -------------------------------------------------------------------------- */
+.form-control,
+.input-sm,
+select.form-control,
+textarea.form-control {
+    border: 1px solid var(--pos-line);
+    border-radius: var(--pos-radius);
+    box-shadow: none;
+    color: var(--pos-ink);
+    background: var(--pos-surface);
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.form-control:focus,
+.input-sm:focus,
+select.form-control:focus,
+textarea.form-control:focus {
+    border-color: var(--pos-primary);
+    box-shadow: var(--pos-ring);
+    outline: 0;
+}
+
+.form-control::placeholder {
+    color: var(--pos-ink-mute);
+}
+
+.control-label {
+    font-weight: 600;
+    color: var(--pos-ink-soft);
+    font-size: 13px;
+}
+
+.input-group-addon {
+    border-color: var(--pos-line);
+    background: var(--pos-surface-alt);
+    border-radius: var(--pos-radius);
+}
+
+/* Selectpicker (bootstrap-select) */
+.bootstrap-select > .dropdown-toggle,
+.selectpicker {
+    border: 1px solid var(--pos-line);
+    border-radius: var(--pos-radius);
+    background: var(--pos-surface);
+    box-shadow: none;
+}
+
+.bootstrap-select > .dropdown-toggle:focus {
+    border-color: var(--pos-primary);
+    box-shadow: var(--pos-ring);
+    outline: 0 !important;
+}
+
+.dropdown-menu > li > a:hover,
+.dropdown-menu > li.selected > a {
+    background: var(--pos-primary-soft);
+    color: var(--pos-primary-dark);
+}
+
+/* Toggle switch (bootstrap-toggle) */
+.toggle {
+    border-radius: 999px;
+}
+
+.toggle .toggle-group .btn {
+    border-radius: 999px;
+}
+
+/* --------------------------------------------------------------------------
+   7. Buttons
+   -------------------------------------------------------------------------- */
+.btn {
+    border-radius: var(--pos-radius);
+    font-weight: 600;
+    border: 1px solid transparent;
+    box-shadow: var(--pos-shadow-sm);
+    transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease, transform .05s ease;
+}
+
+.btn:active {
+    transform: translateY(1px);
+}
+
+.btn-default {
+    background: var(--pos-surface);
+    border-color: var(--pos-line);
+    color: var(--pos-ink);
+}
+
+.btn-default:hover,
+.btn-default:focus {
+    background: var(--pos-surface-alt);
+    border-color: #cbd5e1;
+    color: var(--pos-ink);
+}
+
+.btn-primary {
+    background: var(--pos-primary);
+    border-color: var(--pos-primary);
+    color: #fff;
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+    background: var(--pos-primary-dark);
+    border-color: var(--pos-primary-dark);
+    color: #fff;
+}
+
+.btn-info {
+    background: var(--pos-info);
+    border-color: var(--pos-info);
+    color: #fff;
+}
+
+.btn-info:hover,
+.btn-info:focus {
+    background: #0e7490;
+    border-color: #0e7490;
+    color: #fff;
+}
+
+.btn-success {
+    background: var(--pos-success);
+    border-color: var(--pos-success);
+    color: #fff;
+}
+
+.btn-success:hover,
+.btn-success:focus {
+    background: var(--pos-success-dark);
+    border-color: var(--pos-success-dark);
+    color: #fff;
+    box-shadow: var(--pos-ring-success);
+}
+
+.btn-danger {
+    background: var(--pos-danger);
+    border-color: var(--pos-danger);
+    color: #fff;
+}
+
+.btn-danger:hover,
+.btn-danger:focus {
+    background: var(--pos-danger-dark);
+    border-color: var(--pos-danger-dark);
+    color: #fff;
+    box-shadow: var(--pos-ring-danger);
+}
+
+.btn-sm {
+    border-radius: var(--pos-radius-sm);
+    padding: 6px 12px;
+    font-size: 13px;
+}
+
+.btn-link {
+    box-shadow: none;
+    color: var(--pos-primary);
+}
+
+.btn .ti,
+.btn .glyphicon {
+    margin-left: 6px;
+    vertical-align: -2px;
+}
+
+[dir="rtl"] .btn .ti,
+[dir="rtl"] .btn .glyphicon {
+    margin-left: 0;
+    margin-right: 6px;
+}
+
+/* --------------------------------------------------------------------------
+   8. Tabs / alerts / labels
+   -------------------------------------------------------------------------- */
+.alert {
+    border-radius: var(--pos-radius);
+    border: 1px solid transparent;
+    box-shadow: var(--pos-shadow-sm);
+    font-weight: 500;
+}
+
+.alert-success {
+    background: var(--pos-success-soft);
+    border-color: #bbf7d0;
+    color: #166534;
+}
+
+.alert-danger {
+    background: var(--pos-danger-soft);
+    border-color: #fecaca;
+    color: #991b1b;
+}
+
+.alert-warning {
+    background: var(--pos-warning-soft);
+    border-color: #fde68a;
+    color: #92400e;
+}
+
+.alert-info {
+    background: var(--pos-info-soft);
+    border-color: #a5f3fc;
+    color: #155e75;
+}
+
+.label {
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   9. POS layout (register)
+   -------------------------------------------------------------------------- */
+.pos-layout {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    padding-bottom: 18px;
+}
+
+.pos-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.pos-side {
+    flex: 0 0 400px;
+    max-width: 400px;
+    width: 400px;
+    position: sticky;
+    top: 10px;
+}
+
+/* Mode bar */
+#mode_form.panel {
+    margin-bottom: 0;
+}
+
+#mode_form .panel-body {
+    padding: 10px 14px;
+}
+
+#mode_form ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+#mode_form li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#mode_form li.pull-right {
+    margin-right: auto;
+}
+
+#mode_form .control-label {
+    margin: 0;
+}
+
+/* Scan bar */
+#add_item_form.panel {
+    margin-bottom: 0;
+    border-color: #bfdbfe;
+    background: linear-gradient(-180deg, #eff6ff 0%, #ffffff 100%);
+}
+
+#add_item_form .panel-body {
+    padding: 14px 16px;
+}
+
+#add_item_form ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+#add_item_form li {
+    display: flex;
+    align-items: center;
+}
+
+.pos-scan-field {
+    position: relative;
+    flex: 1 1 auto;
+}
+
+.pos-scan-field .ti {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 20px;
+    color: var(--pos-primary);
+    pointer-events: none;
+}
+
+[dir="rtl"] .pos-scan-field .ti {
+    right: auto;
+    left: 14px;
+}
+
+#item {
+    height: 52px;
+    padding: 10px 46px 10px 16px;
+    font-size: 19px;
+    font-weight: 500;
+    letter-spacing: .01em;
+    border-width: 2px;
+    border-color: #bfdbfe;
+    border-radius: 12px;
+    background: #fff;
+}
+
+[dir="rtl"] #item {
+    padding: 10px 16px 10px 46px;
+}
+
+#item:focus {
+    border-color: var(--pos-primary);
+    box-shadow: var(--pos-ring);
+}
+
+/* Cart table */
+.pos-table-card {
+    background: var(--pos-surface);
+    border: 1px solid var(--pos-line);
+    border-radius: var(--pos-radius-lg);
+    box-shadow: var(--pos-shadow-sm);
+    overflow: auto;
+    max-height: calc(100vh - 320px);
+}
+
+table.sales_table_100 {
+    width: 100%;
+}
+
+#register.sales_table_100 {
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 14px;
+}
+
+#register.sales_table_100 thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--pos-ink);
+    color: #e2e8f0;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    padding: 12px 10px;
+    border: 0;
+    white-space: nowrap;
+}
+
+#register.sales_table_100 thead th:first-child {
+    border-top-right-radius: var(--pos-radius-lg);
+}
+
+#register.sales_table_100 thead th:last-child {
+    border-top-left-radius: var(--pos-radius-lg);
+}
+
+#register.sales_table_100 tbody td {
+    padding: 12px 10px;
+    border-bottom: 1px solid var(--pos-line-soft);
+    vertical-align: middle;
+    background: var(--pos-surface);
+}
+
+#register.sales_table_100 tbody tr:hover td {
+    background: var(--pos-primary-soft);
+}
+
+#register.sales_table_100 tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+#register.sales_table_100 tbody td .form-control {
+    border-radius: var(--pos-radius-sm);
+    padding: 7px 10px;
+    height: 36px;
+}
+
+#register.sales_table_100 tbody td .form-control.input-sm {
+    font-size: 14px;
+}
+
+/* Quantity stepper */
+.pos-qty {
+    display: inline-flex;
+    align-items: stretch;
+    border: 1px solid var(--pos-line);
+    border-radius: var(--pos-radius);
+    overflow: hidden;
+    background: var(--pos-surface);
+}
+
+.pos-qty-btn {
+    border: 0;
+    background: var(--pos-surface-alt);
+    color: var(--pos-ink-soft);
+    width: 32px;
+    min-width: 32px;
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color .15s ease, color .15s ease;
+}
+
+.pos-qty-btn:hover {
+    background: var(--pos-primary-soft);
+    color: var(--pos-primary);
+}
+
+.pos-qty-btn:active {
+    background: #dbeafe;
+}
+
+.pos-qty .pos-qty-input,
+.pos-qty input[name="quantity"] {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    width: 62px;
+    text-align: center;
+    font-weight: 600;
+    background: #fff;
+}
+
+.pos-qty .pos-qty-input:focus,
+.pos-qty input[name="quantity"]:focus {
+    box-shadow: none;
+    border: 0;
+}
+
+/* Cart action icons */
+.pos-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: var(--pos-radius);
+    color: var(--pos-ink-mute);
+    background: transparent;
+    border: 1px solid transparent;
+    transition: background-color .15s ease, color .15s ease, box-shadow .15s ease;
+}
+
+.pos-icon-btn:hover {
+    background: var(--pos-danger-soft);
+    color: var(--pos-danger);
+}
+
+.pos-icon-btn .ti {
+    font-size: 18px;
+}
+
+.pos-icon-btn.pos-icon-update:hover {
+    background: var(--pos-primary-soft);
+    color: var(--pos-primary);
+}
+
+.pos-icon-btn.pos-icon-print:hover {
+    background: var(--pos-info-soft);
+    color: var(--pos-info);
+}
+
+/* --------------------------------------------------------------------------
+   10. Side panel: customer, totals, payment
+   -------------------------------------------------------------------------- */
+#overall_sale.panel {
+    margin-bottom: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+#overall_sale > .panel-body {
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.pos-side-section {
+    padding: 16px;
+    border-bottom: 1px solid var(--pos-line-soft);
+}
+
+.pos-side-section:last-child {
+    border-bottom: 0;
+}
+
+.pos-side-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--pos-ink-mute);
+    margin-bottom: 10px;
+}
+
+.pos-side-title .ti {
+    color: var(--pos-primary);
+    font-size: 16px;
+}
+
+#select_customer_form .control-label,
+#select_customer .control-label {
+    display: block;
+    margin-bottom: 8px;
+}
+
+#customer {
+    height: 42px;
+    font-size: 14px;
+}
+
+/* Totals */
+#sale_totals,
+#payment_totals {
+    font-size: 14px;
+}
+
+#sale_totals th,
+#payment_totals th {
+    padding: 7px 0;
+    font-weight: 500;
+    color: var(--pos-ink-soft);
+    border: 0;
+}
+
+#sale_totals th:last-child,
+#payment_totals th:last-child {
+    color: var(--pos-ink);
+    font-weight: 700;
+}
+
+#sale_totals tr:last-child th,
+#payment_totals tr:last-child th {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--pos-ink);
+    border-top: 2px solid var(--pos-line);
+    padding-top: 12px;
+}
+
+.pos-grand-total {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 16px;
+    background: linear-gradient(-135deg, var(--pos-primary) 0%, var(--pos-primary-dark) 100%);
+    color: #fff;
+    border-radius: var(--pos-radius-lg);
+    margin-top: 4px;
+}
+
+.pos-grand-total .pos-grand-label {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    opacity: .9;
+}
+
+.pos-grand-total .pos-grand-value {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -.01em;
+    font-variant-numeric: tabular-nums;
+}
+
+.pos-grand-total.pos-grand-due {
+    background: linear-gradient(-135deg, var(--pos-warning) 0%, #b45309 100%);
+}
+
+/* Payment quick buttons */
+.pos-pay-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.pos-pay-btn {
+    flex: 1 1 calc(50% - 8px);
+    min-width: calc(50% - 8px);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 10px;
+    border-radius: var(--pos-radius);
+    border: 1.5px solid var(--pos-line);
+    background: var(--pos-surface);
+    color: var(--pos-ink);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .15s ease;
+}
+
+.pos-pay-btn .ti {
+    font-size: 19px;
+}
+
+.pos-pay-btn:hover {
+    border-color: var(--pos-primary);
+    color: var(--pos-primary-dark);
+    background: var(--pos-primary-soft);
+    box-shadow: var(--pos-shadow-sm);
+}
+
+.pos-pay-btn.pos-pay-cash {
+    border-color: #bbf7d0;
+    background: var(--pos-success-soft);
+    color: #166534;
+}
+
+.pos-pay-btn.pos-pay-cash:hover {
+    background: #d1fae5;
+    border-color: var(--pos-success);
+    color: #14532d;
+}
+
+.pos-pay-btn.pos-pay-card {
+    border-color: #bfdbfe;
+    background: var(--pos-primary-soft);
+    color: var(--pos-primary-dark);
+}
+
+.pos-pay-btn.pos-pay-card:hover {
+    background: #dbeafe;
+    border-color: var(--pos-primary);
+}
+
+.pos-pay-btn.pos-pay-other {
+    border-color: #fde68a;
+    background: var(--pos-warning-soft);
+    color: #92400e;
+}
+
+.pos-pay-btn.pos-pay-other:hover {
+    background: #fef3c7;
+    border-color: var(--pos-warning);
+}
+
+/* Amount tendered */
+#amount_tendered {
+    height: 46px;
+    font-size: 19px;
+    font-weight: 700;
+    text-align: left;
+    border-radius: var(--pos-radius);
+}
+
+[dir="rtl"] #amount_tendered {
+    text-align: right;
+}
+
+/* Finish / payment buttons */
+#finish_sale_button,
+#finish_invoice_quote_button,
+#add_payment_button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 14px 16px;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: .02em;
+    border-radius: var(--pos-radius);
+    box-shadow: var(--pos-shadow);
+    cursor: pointer;
+}
+
+#finish_sale_button {
+    background: linear-gradient(-135deg, var(--pos-success) 0%, var(--pos-success-dark) 100%);
+    border-color: var(--pos-success);
+}
+
+#finish_sale_button:hover {
+    box-shadow: var(--pos-ring-success), var(--pos-shadow);
+}
+
+#add_payment_button {
+    background: linear-gradient(-135deg, var(--pos-primary) 0%, var(--pos-primary-dark) 100%);
+    border-color: var(--pos-primary);
+}
+
+#finish_invoice_quote_button {
+    background: linear-gradient(-135deg, var(--pos-info) 0%, #0e7490 100%);
+    border-color: var(--pos-info);
+}
+
+#buttons_sale {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+#buttons_sale > div,
+#buttons_sale > .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    padding: 9px 14px;
+    border-radius: var(--pos-radius);
+    font-weight: 700;
+}
+
+#buttons_sale > .pull-left {
+    margin-left: auto;
+}
+
+[dir="rtl"] #buttons_sale > .pull-left {
+    margin-left: 0;
+    margin-right: auto;
+}
+
+#buttons_sale > .pull-right {
+    margin-right: auto;
+}
+
+[dir="rtl"] #buttons_sale > .pull-right {
+    margin-right: 0;
+    margin-left: auto;
+}
+
+/* Payment list */
+#payment_contents td {
+    padding: 8px 6px;
+    font-size: 13px;
+    border-bottom: 1px solid var(--pos-line-soft);
+}
+
+#payment_contents td:last-child {
+    text-align: left;
+    font-weight: 700;
+}
+
+[dir="rtl"] #payment_contents td:last-child {
+    text-align: right;
+}
+
+/* Comments */
+#comment {
+    border-radius: var(--pos-radius);
+    resize: vertical;
+}
+
+/* --------------------------------------------------------------------------
+   11. Modal dialogs (bootstrap-dialog)
+   -------------------------------------------------------------------------- */
+.modal-content {
+    border-radius: var(--pos-radius-lg);
+    border: 1px solid var(--pos-line);
+    box-shadow: var(--pos-shadow-lg);
+}
+
+.modal-header {
+    background: var(--pos-surface-alt);
+    border-bottom: 1px solid var(--pos-line);
+    border-radius: var(--pos-radius-lg) var(--pos-radius-lg) 0 0;
+}
+
+.modal-title {
+    font-weight: 700;
+    color: var(--pos-ink);
+}
+
+.modal-footer .btn {
+    box-shadow: none;
+}
+
+/* SweetAlert2 alignment */
+.swal2-popup {
+    border-radius: var(--pos-radius-lg) !important;
+    font-family: var(--pos-font) !important;
+}
+
+.swal2-title {
+    font-weight: 700 !important;
+    color: var(--pos-ink) !important;
+}
+
+.swal2-confirm,
+.swal2-cancel,
+.swal2-deny {
+    border-radius: var(--pos-radius) !important;
+    font-weight: 700 !important;
+}
+
+/* Notyf */
+.notyf {
+    font-family: var(--pos-font) !important;
+    z-index: 1060;
+}
+
+.notyf__toast {
+    border-radius: var(--pos-radius) !important;
+    box-shadow: var(--pos-shadow) !important;
+    font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   12. Bootstrap table (reports etc.)
+   -------------------------------------------------------------------------- */
+.fixed-table-container {
+    border: 1px solid var(--pos-line);
+    border-radius: var(--pos-radius-lg);
+}
+
+.fixed-table-container thead th {
+    background: var(--pos-surface-alt);
+    color: var(--pos-ink);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    border-bottom: 1px solid var(--pos-line) !important;
+}
+
+.fixed-table-container tbody td {
+    border-color: var(--pos-line-soft);
+}
+
+.fixed-table-container tbody tr:hover td {
+    background: var(--pos-primary-soft) !important;
+}
+
+/* --------------------------------------------------------------------------
+   13. Customer display
+   -------------------------------------------------------------------------- */
+.cd-body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(1200px 600px at 85% 0%, #1e293b 0%, #0f172a 55%, #020617 100%);
+    color: #f1f5f9;
+    font-family: var(--pos-font);
+    overflow: hidden;
+}
+
+[dir="rtl"] .cd-body {
+    font-family: var(--pos-font-rtl);
+}
+
+.cd-shell {
+    display: flex;
+    min-height: 100vh;
+    direction: inherit;
+}
+
+.cd-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 28px 30px;
+}
+
+.cd-side {
+    flex: 0 0 420px;
+    max-width: 420px;
+    width: 420px;
+    background: rgba(15, 23, 42, .72);
+    border-right: 1px solid rgba(148, 163, 184, .18);
+    backdrop-filter: blur(8px);
+    padding: 28px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+[dir="rtl"] .cd-side {
+    border-right: 0;
+    border-left: 1px solid rgba(148, 163, 184, .18);
+}
+
+.cd-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.cd-brand .cd-logo {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    background: linear-gradient(-135deg, var(--pos-primary) 0%, #60a5fa 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, .4);
+}
+
+.cd-brand .cd-logo .ti {
+    font-size: 24px;
+    color: #fff;
+}
+
+.cd-brand .cd-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 14px;
+    background: #fff;
+}
+
+.cd-lang-switch {
+    margin-top: auto;
+    align-self: center;
+    background: rgba(255, 255, 255, .06);
+    border-color: rgba(255, 255, 255, .14);
+}
+
+.cd-lang-switch .pos-lang-btn {
+    color: #cbd5e1;
+}
+
+.cd-lang-switch .pos-lang-btn:hover {
+    color: #fff;
+}
+
+.cd-lang-switch .pos-lang-btn.active {
+    color: #fff;
+}
+
+/* Customer display shortcut in the top bar */
+.pos-cd-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .08);
+    border: 1px solid rgba(255, 255, 255, .16);
+    color: #cbd5e1;
+}
+
+.pos-cd-link:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, .16);
+}
+
+.pos-cd-link .ti {
+    font-size: 16px;
+}
+
+.cd-brand .cd-company {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: .01em;
+}
+
+.cd-brand .cd-welcome {
+    font-size: 13px;
+    color: #94a3b8;
+}
+
+.cd-side-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: #94a3b8;
+}
+
+.cd-items {
+    flex: 1 1 auto;
+    overflow: auto;
+    margin: 0 -6px;
+    padding: 0 6px;
+}
+
+.cd-items-head,
+.cd-item-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 4px;
+}
+
+.cd-items-head {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: #64748b;
+    border-bottom: 1px solid rgba(148, 163, 184, .18);
+    position: sticky;
+    top: 0;
+    background: transparent;
+}
+
+.cd-item-row {
+    border-bottom: 1px solid rgba(148, 163, 184, .1);
+    font-size: 17px;
+    animation: cd-fade .25s ease;
+}
+
+@keyframes cd-fade {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.cd-item-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cd-item-qty {
+    flex: 0 0 auto;
+    min-width: 54px;
+    text-align: center;
+    font-weight: 700;
+    color: #93c5fd;
+    font-variant-numeric: tabular-nums;
+}
+
+.cd-item-price {
+    flex: 0 0 92px;
+    text-align: left;
+    color: #cbd5e1;
+    font-variant-numeric: tabular-nums;
+}
+
+[dir="rtl"] .cd-item-price {
+    text-align: right;
+}
+
+.cd-item-total {
+    flex: 0 0 104px;
+    text-align: left;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+[dir="rtl"] .cd-item-total {
+    text-align: right;
+}
+
+.cd-empty {
+    padding: 60px 20px;
+    text-align: center;
+    color: #64748b;
+    font-size: 18px;
+}
+
+.cd-empty .ti {
+    font-size: 42px;
+    display: block;
+    margin-bottom: 12px;
+    color: #475569;
+}
+
+.cd-totals {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.cd-total-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 15px;
+    color: #cbd5e1;
+}
+
+.cd-total-row .cd-total-label {
+    font-weight: 600;
+}
+
+.cd-total-row .cd-total-value {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    color: #f1f5f9;
+}
+
+.cd-grand {
+    margin-top: 6px;
+    border-radius: 16px;
+    padding: 20px 22px;
+    background: linear-gradient(-135deg, var(--pos-primary) 0%, #1e40af 100%);
+    box-shadow: 0 16px 40px rgba(37, 99, 235, .35);
+}
+
+.cd-grand.cd-grand-due {
+    background: linear-gradient(-135deg, var(--pos-warning) 0%, #b45309 100%);
+    box-shadow: 0 16px 40px rgba(217, 119, 6, .32);
+}
+
+.cd-grand.cd-grand-change {
+    background: linear-gradient(-135deg, var(--pos-success) 0%, #14532d 100%);
+    box-shadow: 0 16px 40px rgba(22, 163, 74, .32);
+}
+
+.cd-grand-label {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    opacity: .92;
+}
+
+.cd-grand-value {
+    margin-top: 6px;
+    font-size: 52px;
+    line-height: 1.05;
+    font-weight: 800;
+    letter-spacing: -.02em;
+    font-variant-numeric: tabular-nums;
+    direction: ltr;
+    unicode-bidi: isolate;
+}
+
+.cd-thanks {
+    text-align: center;
+    color: #94a3b8;
+    font-size: 14px;
+    padding-top: 4px;
+}
+
+.cd-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: #64748b;
+}
+
+.cd-status .cd-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--pos-success);
+    box-shadow: 0 0 0 4px rgba(22, 163, 74, .18);
+    animation: cd-pulse 1.8s infinite;
+}
+
+@keyframes cd-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .45; }
+}
+
+/* --------------------------------------------------------------------------
+   14. Misc / helpers
+   -------------------------------------------------------------------------- */
+.pos-no-print {
+    /* placeholder for print visibility helpers */
+}
+
+.text-pos-muted {
+    color: var(--pos-ink-mute);
+}
+
+.pos-divider {
+    height: 1px;
+    background: var(--pos-line-soft);
+    margin: 12px 0;
+}
+
+.glyphicon {
+    /* keep legacy glyphs aligned with the new icon set */
+    display: inline-block;
+    vertical-align: -2px;
+}
+
+/* --------------------------------------------------------------------------
+   15. Responsive
+   -------------------------------------------------------------------------- */
+@media (max-width: 1200px) {
+    .pos-side {
+        flex-basis: 340px;
+        max-width: 340px;
+        width: 340px;
+    }
+
+    .cd-side {
+        flex-basis: 360px;
+        max-width: 360px;
+        width: 360px;
+    }
+}
+
+@media (max-width: 992px) {
+    .pos-layout {
+        flex-direction: column;
+    }
+
+    .pos-side {
+        flex: 1 1 auto;
+        width: 100%;
+        max-width: none;
+        position: static;
+    }
+
+    .cd-shell {
+        flex-direction: column;
+    }
+
+    .cd-side {
+        flex: 1 1 auto;
+        width: 100%;
+        max-width: none;
+        border-right: 0;
+        border-top: 1px solid rgba(148, 163, 184, .18);
+    }
+
+    [dir="rtl"] .cd-side {
+        border-left: 0;
+    }
+
+    .cd-grand-value {
+        font-size: 40px;
+    }
+}
+
+@media (max-width: 768px) {
+    .topbar .navbar-center {
+        display: none;
+    }
+
+    #item {
+        font-size: 16px;
+        height: 46px;
+    }
+
+    .pos-pay-btn {
+        flex: 1 1 100%;
+        min-width: 100%;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   16. Print isolation
+   -------------------------------------------------------------------------- */
+@media print {
+    body {
+        background: #fff !important;
+        color: #000 !important;
+    }
+
+    .topbar,
+    .navbar,
+    #footer,
+    .pos-no-print,
+    .pos-lang-switch,
+    #register_wrapper,
+    #overall_sale,
+    .pos-layout,
+    .cd-shell,
+    .cd-side,
+    .notyf,
+    .swal2-container {
+        display: none !important;
+    }
+
+    .panel,
+    .pos-card,
+    #overall_sale,
+    #register_wrapper,
+    .container,
+    .row {
+        box-shadow: none !important;
+        border: 0 !important;
+        background: #fff !important;
+        border-radius: 0 !important;
+        display: block !important;
+    }
+
+    .pos-layout {
+        display: block !important;
+        gap: 0 !important;
+    }
+
+    #receipt_wrapper,
+    #receipt_wrapper_58,
+    .receipt_wrapper_58 {
+        width: auto !important;
+        max-width: none !important;
+        font-family: monospace !important;
+        background: #fff !important;
+        color: #000 !important;
+        box-shadow: none !important;
+        border: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    .receipt_wrapper_58,
+    #receipt_wrapper_58 {
+        width: 58mm !important;
+        max-width: 58mm !important;
+    }
+
+    #receipt_wrapper {
+        width: 72mm !important;
+        max-width: 72mm !important;
+    }
+
+    #receipt_items,
+    #receipt_items td,
+    #receipt_items th,
+    .items_58,
+    .items_58 td {
+        border: 0 !important;
+        background: #fff !important;
+        color: #000 !important;
+        box-shadow: none !important;
+        padding: 1px 2px !important;
+    }
+
+    a {
+        color: #000 !important;
+        text-decoration: none !important;
+    }
+}

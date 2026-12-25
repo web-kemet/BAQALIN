@@ -79,4 +79,6 @@ return [
     'yes'                            => 'Yes',
     'you_are_using_ospos'            => '',
     'zip'                            => 'Postal Code',
+    'language_switched' => 'Language switched',
+    'customer_display' => 'Customer Display',
 ];

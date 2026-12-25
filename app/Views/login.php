@@ -13,10 +13,14 @@
 use Config\Services;
 
 $request = Services::request();
+
+$pos_language_code = current_language_code();
+$pos_is_rtl = is_rtl_language($pos_language_code);
+$pos_dir = $pos_is_rtl ? 'rtl' : 'ltr';
 ?>
 
 <!doctype html>
-<html lang="<?= current_language_code() ?>">
+<html lang="<?= esc($pos_language_code) ?>" dir="<?= esc($pos_dir) ?>">
 
 <head>
     <meta charset="utf-8">
@@ -34,6 +38,17 @@ $request = Services::request();
     ?>
     <link rel="stylesheet" href="resources/bootswatch5/<?= esc($theme, 'attr') ?>/bootstrap.min.css">
     <link rel="stylesheet" href="css/login.css">
+
+    <!-- Locally vendored UI stack (100% offline, no CDN) -->
+    <link rel="stylesheet" href="assets/vendor/tabler-icons/tabler-icons.css">
+    <link rel="stylesheet" href="assets/vendor/fonts/inter/inter.css">
+    <link rel="stylesheet" href="assets/vendor/fonts/cairo/cairo.css">
+    <?php if ($pos_is_rtl) : ?>
+        <link rel="stylesheet" href="css/custom-pos-rtl.css">
+    <?php else : ?>
+        <link rel="stylesheet" href="css/custom-pos.css">
+    <?php endif; ?>
+
     <meta name="theme-color" content="#2c3e50">
 </head>
 

@@ -34,7 +34,7 @@ return [
     'mailchimp_activity_total'      => 'E-posta gönder',
     'mailchimp_activity_unopen'     => 'E-posta açılmadı',
     'mailchimp_email_client'        => 'E-posta istemcisi',
-    'mailchimp_info'                => '',
+    'mailchimp_info'                => 'MailChimp',
     'mailchimp_member_rating'       => 'Değerlendirme',
     'mailchimp_status'              => 'Durum',
     'mailchimp_vip'                 => 'VİP',

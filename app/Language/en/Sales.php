@@ -212,4 +212,11 @@ return [
     'work_order_number_duplicate'       => 'Work Order Number must be unique.',
     'work_order_sent'                   => 'Work Order sent to',
     'work_order_unsent'                 => 'Work Order failed to be sent to',
+    'customer_display' => 'Customer Display',
+    'total_due' => 'Total Due',
+    'unit_price' => 'Unit Price',
+    'amount_paid' => 'Amount Paid',
+    'items' => 'Items',
+    'thank_you' => 'Thank you for your purchase!',
+    'live_total' => 'Live Total',
 ];

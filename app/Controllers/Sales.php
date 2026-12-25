@@ -73,6 +73,130 @@ class Sales extends Secure_Controller
     }
 
     /**
+     * Customer-facing pole display. Rendered once, then kept in sync by
+     * polling getCustomerDisplayData() from the view's JavaScript.
+     */
+    public function getCustomerDisplay(): string
+    {
+        return view('sales/customer_display', $this->customer_display_data());
+    }
+
+    /**
+     * JSON snapshot of the active cart used by the customer display.
+     */
+    public function getCustomerDisplayData(): ResponseInterface
+    {
+        return $this->response->setJSON($this->customer_display_data());
+    }
+
+    /**
+     * Builds the shared payload for the customer display view and its JSON feed.
+     *
+     * @return array<string, mixed>
+     */
+    private function customer_display_data(): array
+    {
+        $cart = $this->sale_lib->get_cart();
+        $tax_details = $this->tax_lib->get_taxes($cart);
+        $taxes = $tax_details[0] ?? [];
+        $totals = $this->sale_lib->get_totals($taxes);
+        $payments = $this->sale_lib->getPayments();
+
+        $items = [];
+        foreach ($cart as $line => $item) {
+            $name = (string) $item['name'];
+            if (!empty($item['attribute_values'])) {
+                $name .= ' ' . $item['attribute_values'];
+            }
+
+            $items[] = [
+                'line'       => $line,
+                'name'       => $name,
+                'item_number'=> (string) ($item['item_number'] ?? ''),
+                'quantity'   => to_quantity_decimals($item['quantity']),
+                'unit_price' => to_currency($item['price']),
+                'discount'   => $item['discount'],
+                'total'      => to_currency($item['discounted_total']),
+            ];
+        }
+
+        $tax_rows = [];
+        foreach ($taxes as $tax) {
+            $tax_rows[] = [
+                'label'  => (float) $tax['tax_rate'] . '% ' . $tax['tax_group'],
+                'amount' => to_currency_tax($tax['sale_tax_amount']),
+            ];
+        }
+
+        $payment_rows = [];
+        foreach ($payments as $payment) {
+            $payment_rows[] = [
+                'type'   => $payment['payment_type'],
+                'amount' => to_currency($payment['payment_amount']),
+            ];
+        }
+
+        $customer = null;
+        $customer_id = $this->sale_lib->get_customer();
+        if ($customer_id > 0) {
+            $customer_info = $this->customer->getInfo($customer_id);
+            if ($customer_info) {
+                $customer = [
+                    'name'  => (string) ($customer_info->company_name ?: trim($customer_info->first_name . ' ' . $customer_info->last_name)),
+                    'points' => (int) ($customer_info->points ?? 0),
+                ];
+            }
+        }
+
+        $amount_due = (string) $totals['amount_due'];
+        $change_due = bccomp($amount_due, '0', totals_decimals()) < 0
+            ? bcmul($amount_due, '-1', totals_decimals())
+            : '0';
+
+        return [
+            'company'      => (string) ($this->config['company'] ?? ''),
+            'logo'         => (string) ($this->config['company_logo'] ?? ''),
+            'address'      => (string) ($this->config['address'] ?? ''),
+            'phone'        => (string) ($this->config['phone'] ?? ''),
+            'language_code'=> current_language_code(),
+            'is_rtl'       => is_rtl_language(),
+            'mode'         => $this->sale_lib->get_mode(),
+            'customer'     => $customer,
+            'items'        => $items,
+            'item_count'   => (int) $totals['item_count'],
+            'total_units'  => to_quantity_decimals($totals['total_units']),
+            'subtotal'     => to_currency($totals['subtotal']),
+            'prediscount_subtotal' => to_currency($totals['prediscount_subtotal']),
+            'discount'     => to_currency($totals['total_discount']),
+            'taxes'        => $tax_rows,
+            'total'        => to_currency($totals['total']),
+            'payments'     => $payment_rows,
+            'payments_total' => to_currency($totals['payment_total']),
+            'amount_due'   => to_currency($amount_due),
+            'change_due'   => to_currency($change_due),
+            'labels'       => [
+                'title'          => lang('Sales.customer_display'),
+                'welcome'        => lang('Common.welcome'),
+                'items'          => lang('Sales.items'),
+                'item'           => lang('Sales.item_name'),
+                'quantity'       => lang('Sales.quantity'),
+                'unit_price'     => lang('Sales.unit_price'),
+                'total'          => lang('Sales.total'),
+                'sub_total'      => lang('Sales.sub_total'),
+                'discount'       => lang('Sales.discount'),
+                'tax'            => lang('Sales.tax'),
+                'total_due'      => lang('Sales.total_due'),
+                'amount_paid'    => lang('Sales.amount_paid'),
+                'change_due'     => lang('Sales.change_due'),
+                'amount_due'     => lang('Sales.amount_due'),
+                'thank_you'      => lang('Sales.thank_you'),
+                'empty'          => lang('Sales.no_items_in_cart'),
+                'live_total'     => lang('Sales.live_total'),
+            ],
+        ];
+    }
+
+    /**
      * Load the sale edit modal. Used in app/Views/sales/register.php.
      *
      * @noinspection PhpUnused

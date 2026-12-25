@@ -121,4 +121,27 @@ class Home extends Secure_Controller
             ]);
         }
     }
+
+    /**
+     * Switch the active language for the current session and return to the
+     * page the cashier was on. The sale cart lives in the session, so the
+     * register state is preserved across the reload.
+     */
+    public function postSetLanguage(): RedirectResponse
+    {
+        $languageCode = (string) $this->request->getPost('language_code');
+
+        if (language_code_exists($languageCode)) {
+            set_language_override($languageCode);
+            $this->session->setFlashdata('pos_language_switched', '1');
+        }
+
+        // Redirect target is a base-relative path (e.g. "sales"). Only plain path characters are accepted.
+        $redirect = trim((string) $this->request->getPost('redirect'), '/');
+        if ($redirect === '' || !preg_match('#^[A-Za-z0-9_\-/\.]+$#', $redirect) || str_contains($redirect, '..')) {
+            $redirect = '';
+        }
+
+        return redirect()->to(site_url($redirect));
+    }
 }

@@ -1,8 +1,8 @@
 <?php
 
 return [
-    'admin_cashups'              => '',
-    'admin_cashups_desc'         => '',
+    'admin_cashups'              => 'Kasa Sayımları',
+    'admin_cashups_desc'         => 'Kasa sayımlarını yönetin.',
     'attributes'                 => 'Öznitelikler',
     'attributes_desc'            => 'Ekleme, Güncelleme, Silme ve Arama özellikleri.',
     'both'                       => 'Her ikisi de',
@@ -26,8 +26,8 @@ return [
     'item_kits_desc'             => 'Ekleme, değiştirme, silme ve arama.',
     'items'                      => 'Ürünler',
     'items_desc'                 => 'Ekleme, değiştirme, silme ve arama.',
-    'messages'                   => '',
-    'messages_desc'              => '',
+    'messages'                   => 'Mesajlar',
+    'messages_desc'              => 'Müşterilere, tedarikçilere ve çalışanlara mesaj gönderin.',
     'migrate'                    => 'Göç',
     'migrate_desc'               => 'Database güncelleme.',
     'office'                     => 'Yönetim',
@@ -42,8 +42,8 @@ return [
     'suppliers_desc'             => 'Ekleme, değiştirme, silme ve arama.',
     'taxes'                      => 'Vergiler',
     'taxes_desc'                 => 'Vergileri düzenle.',
-    'timeclocks'                 => '',
-    'timeclocks_categories'      => '',
-    'timeclocks_categories_desc' => '',
-    'timeclocks_desc'            => '',
+    'timeclocks'                 => 'Mesai Saatleri',
+    'timeclocks_categories'      => 'Mesai Kategorileri',
+    'timeclocks_categories_desc' => 'Mesai kategorilerini yönetin.',
+    'timeclocks_desc'            => 'Mesai kayıtlarını yönetin.',
 ];

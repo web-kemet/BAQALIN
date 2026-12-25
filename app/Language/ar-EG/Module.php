@@ -1,8 +1,8 @@
 <?php
 
 return [
-    'admin_cashups'              => '',
-    'admin_cashups_desc'         => '',
+    'admin_cashups'              => 'إغلاقات الصندوق',
+    'admin_cashups_desc'         => 'إدارة إغلاقات الصندوق.',
     'attributes'                 => 'ميزات/مميزات',
     'attributes_desc'            => 'إضافة، تعديل، حذف، وبحث بالميزات.',
     'both'                       => 'الاثنين',
@@ -42,8 +42,8 @@ return [
     'suppliers_desc'             => 'إضافة، تحديث ، بحث و حذف مجموعات الموردين.',
     'taxes'                      => 'الضرائب',
     'taxes_desc'                 => 'اعدادات ضريبة المبيعات.',
-    'timeclocks'                 => '',
-    'timeclocks_categories'      => '',
-    'timeclocks_categories_desc' => '',
-    'timeclocks_desc'            => '',
+    'timeclocks'                 => 'ساعات الحضور',
+    'timeclocks_categories'      => 'فئات الحضور',
+    'timeclocks_categories_desc' => 'إدارة فئات الحضور.',
+    'timeclocks_desc'            => 'إدارة سجلات الحضور.',
 ];
