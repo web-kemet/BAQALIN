@@ -1,6 +1,8 @@
 # Dependency directories
 node_modules
 vendor
+# Vendored front-end assets (offline UI stack) must be tracked
+!public/assets/vendor/
 public/resources
 public/images/menubar/*
 !public/images/menubar/.gitkeep
