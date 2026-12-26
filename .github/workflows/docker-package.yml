@@ -1,0 +1,51 @@
+name: Docker package (offline image file)
+
+# Builds the production image and uploads it as a downloadable file.
+# No Docker Hub login is needed. Triggered by pushes to this branch or docker-v* tags.
+on:
+  push:
+    branches:
+      - arena/7244b0e6-baqalin
+    tags:
+      - 'docker-v*'
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build the production image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          target: ospos
+          platforms: linux/amd64
+          load: true
+          tags: baqalin:local
+
+      - name: Save the image to a file
+        run: |
+          docker image inspect baqalin:local --format '{{.Size}}' | awk '{printf "Image size: %.0f MB\n", $1/1048576}'
+          docker save baqalin:local | gzip -1 > baqalin-docker.tar.gz
+          ls -lh baqalin-docker.tar.gz
+          sha256sum baqalin-docker.tar.gz > baqalin-docker.tar.gz.sha256
+
+      - name: Upload the image file
+        uses: actions/upload-artifact@v4
+        with:
+          name: baqalin-docker-image
+          path: |
+            baqalin-docker.tar.gz
+            baqalin-docker.tar.gz.sha256
+          retention-days: 14
+          if-no-files-found: error
