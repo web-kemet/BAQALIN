@@ -1,0 +1,4 @@
+﻿Id;Barcode;Item Name;Category;Supplier ID;Cost Price;Unit Price;Tax 1 Name;Tax 1 Percent;Tax 2 Name;Tax 2 Percent;Reorder Level;Description;Allow Alt Description;Item has Serial Number;Image;HSN;location_stock
+0;8690000123456;Türk Kahvesi 250 g;Kahve;;85;120;KDV;10;;;5;Orta kavrulmuş;;;;;10
+0;8690000987654;Çaykur Siyah Çay 1 kg;Çay;;150;210;KDV;10;;;5;Dökme çay;;;;;20
+0;8690000555111;Beyaz Peynir 500 g;Süt Ürünleri;;90;135;KDV;1;;;10;Tam yağlı;;;;;15

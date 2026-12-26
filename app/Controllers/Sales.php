@@ -657,6 +657,117 @@ class Sales extends Secure_Controller
      * @return ResponseInterface
      * @noinspection PhpUnused
      */
+    /**
+     * Quick add: creates a stock item from a barcode, name, price and opening quantity, without the full
+     * item form. The register then scans the new barcode into the cart. Requires the 'items' permission.
+     */
+    public function postQuickAddItem(): ResponseInterface
+    {
+        $personId = $this->employee->get_logged_in_employee_info()->person_id;
+
+        if (!$this->employee->has_grant('items', $personId)) {
+            return $this->response->setJSON(['success' => false, 'message' => lang('Sales.not_authorized')]);
+        }
+
+        $barcode = trim((string) $this->request->getPost('item_number'));
+        $name = trim((string) $this->request->getPost('name'));
+        $rawPrice = trim((string) $this->request->getPost('unit_price'));
+        $rawQuantity = trim((string) $this->request->getPost('quantity'));
+
+        $price = $rawPrice === '' ? null : parse_decimals($rawPrice);
+        $quantity = $rawQuantity === '' ? 0 : parse_quantity($rawQuantity);
+
+        $invalid = $barcode === '' || mb_strlen($barcode) > 255 || $name === ''
+            || !is_numeric($price) || $price < 0
+            || !is_numeric($quantity) || $quantity < 0;
+
+        if ($invalid) {
+            return $this->response->setJSON(['success' => false, 'message' => lang('Sales.quick_add_invalid')]);
+        }
+
+        if ($this->item->item_number_exists($barcode)) {
+            return $this->response->setJSON(['success' => false, 'message' => lang('Sales.quick_add_barcode_exists')]);
+        }
+
+        $locations = $this->stock_location->getUndeletedAll()->getResultArray();
+
+        if (empty($locations)) {
+            return $this->response->setJSON(['success' => false, 'message' => lang('Sales.quick_add_failed')]);
+        }
+
+        // Opening stock goes to the location the register is selling from (first location as fallback).
+        $saleLocation = $this->sale_lib->get_sale_location() ?? (int) $locations[0]['location_id'];
+
+        $itemData = [
+            'name'                  => $name,
+            'description'           => '',
+            'category'              => '',
+            'item_type'             => ITEM,
+            'stock_type'            => HAS_STOCK,
+            'supplier_id'           => null,
+            'item_number'           => $barcode,
+            'cost_price'            => 0,
+            'unit_price'            => $price,
+            'reorder_level'         => 0,
+            'receiving_quantity'    => 1,
+            'allow_alt_description' => false,
+            'is_serialized'         => false,
+            'qty_per_pack'          => 1,
+            'pack_name'             => lang('Items.default_pack_name'),
+            'low_sell_item_id'      => NEW_ENTRY,
+            'deleted'               => false,
+            'hsn_code'              => '',
+            'tax_category_id'       => null,
+        ];
+
+        $db = db_connect();
+        $db->transBegin();
+
+        $success = $this->item->save_value($itemData, NEW_ENTRY);
+        $itemId = (int) ($itemData['item_id'] ?? 0);
+
+        if ($success && $itemId > 0) {
+            $itemQuantityModel = model(\App\Models\Item_quantity::class);
+            $inventoryModel = model(Inventory::class);
+
+            foreach ($locations as $location) {
+                $locationId = (int) $location['location_id'];
+                $locationQuantity = $locationId === (int) $saleLocation ? $quantity : 0;
+
+                $success = $success && $itemQuantityModel->save_value(
+                    ['item_id' => $itemId, 'location_id' => $locationId, 'quantity' => $locationQuantity],
+                    $itemId,
+                    $locationId
+                );
+
+                if ($locationQuantity != 0) {
+                    $success = $success && $inventoryModel->insert([
+                        'trans_date'      => date('Y-m-d H:i:s'),
+                        'trans_items'     => $itemId,
+                        'trans_user'      => $personId,
+                        'trans_location'  => $locationId,
+                        'trans_comment'   => lang('Sales.quick_add_comment'),
+                        'trans_inventory' => $locationQuantity,
+                    ], false);
+                }
+            }
+        }
+
+        if ($success && $itemId > 0) {
+            $db->transCommit();
+
+            return $this->response->setJSON([
+                'success' => true,
+                'message' => lang('Sales.quick_add_success') . ' ' . $name,
+                'id'      => $itemId,
+            ]);
+        }
+
+        $db->transRollback();
+
+        return $this->response->setJSON(['success' => false, 'message' => lang('Sales.quick_add_failed')]);
+    }
+
     public function postAdd(): ResponseInterface|string
     {
         $data = [];
@@ -1434,6 +1545,7 @@ class Sales extends Secure_Controller
         $data['empty_tables'] = $this->sale_lib->get_empty_tables($data['selected_table']);
         $data['stock_locations'] = $this->stock_location->get_allowed_locations('sales');
         $data['stock_location'] = $this->sale_lib->get_sale_location();
+        $data['can_quick_add'] = $this->employee->has_grant('items', $this->employee->get_logged_in_employee_info()->person_id);
         $data['tax_exclusive_subtotal'] = $this->sale_lib->get_subtotal(true, true);
         $tax_details = $this->tax_lib->get_taxes($data['cart']);
         $data['taxes'] = $tax_details[0];

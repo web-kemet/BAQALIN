@@ -6,6 +6,8 @@
         <div class="form-group form-group-sm">
             <div class="col-xs-12">
                 <a href="<?= esc('items/generateCsvFile', 'attr') ?>"><?= lang('Common.download_import_template') ?></a>
+                &nbsp;|&nbsp;
+                <a href="<?= esc('items/generateCsvFile?delimiter=semicolon', 'attr') ?>"><?= lang('Common.download_import_template_semicolon') ?></a>
             </div>
         </div>
 

@@ -81,4 +81,5 @@ return [
     'zip'                            => 'Postal Code',
     'language_switched' => 'Language switched',
     'customer_display' => 'Customer Display',
+    'download_import_template_semicolon' => 'Download template (semicolon ; separated, for Excel in Turkish or European settings)',
 ];

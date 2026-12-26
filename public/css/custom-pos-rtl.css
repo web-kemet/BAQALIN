@@ -1652,3 +1652,37 @@ table.sales_table_100 {
         text-decoration: none !important;
     }
 }
+
+/* ==========================================================================
+   Quick add (register): barcode + name + price + opening stock
+   ========================================================================== */
+.pos-quick-add .panel-body {
+    padding: 12px 14px;
+}
+
+.pos-quick-add-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 2fr 1fr 1fr auto;
+    gap: 10px;
+    align-items: end;
+}
+
+.pos-quick-add label {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #475569;
+}
+
+.pos-quick-add-actions {
+    display: flex;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+    .pos-quick-add-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}

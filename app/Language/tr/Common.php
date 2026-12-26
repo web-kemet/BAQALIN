@@ -81,4 +81,5 @@ return [
     'zip'                            => 'Şehir Kodu',
     'language_switched' => 'Dil değiştirildi',
     'customer_display' => 'Müşteri Ekranı',
+    'download_import_template_semicolon' => 'Şablonu indir (noktalı virgül ; ile ayrılmış, Türkçe veya Avrupa ayarlı Excel için)',
 ];

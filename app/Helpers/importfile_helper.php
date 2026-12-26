@@ -1,36 +1,50 @@
 <?php
 
-function generateImportItemsCsv(array $stockLocations, array $attributes): string
+/**
+ * Builds the item import template header line.
+ *
+ * @param string $delimiter ',' (default, international CSV) or ';' (Excel with Turkish/European list separators)
+ */
+function generateImportItemsCsv(array $stockLocations, array $attributes, string $delimiter = ','): string
 {
     $csvHeaders = pack('CCC', 0xef, 0xbb, 0xbf);    // Encode the Byte-Order Mark (BOM) so that UTF-8 File headers display properly in Microsoft Excel
-    $csvHeaders .= 'Id,Barcode,"Item Name",Category,"Supplier ID","Cost Price","Unit Price","Tax 1 Name","Tax 1 Percent","Tax 2 Name","Tax 2 Percent","Reorder Level",Description,"Allow Alt Description","Item has Serial Number",Image,HSN';
-    $csvHeaders .= generateStockLocationHeaders($stockLocations);
-    $csvHeaders .= generateAttributeHeaders($attributes);
+    $csvHeaders .= str_replace(',', $delimiter, 'Id,Barcode,"Item Name",Category,"Supplier ID","Cost Price","Unit Price","Tax 1 Name","Tax 1 Percent","Tax 2 Name","Tax 2 Percent","Reorder Level",Description,"Allow Alt Description","Item has Serial Number",Image,HSN');
+    $csvHeaders .= generateStockLocationHeaders($stockLocations, $delimiter);
+    $csvHeaders .= generateAttributeHeaders($attributes, $delimiter);
 
     return $csvHeaders;
 }
 
-function generateStockLocationHeaders(array $locations): string
+function generateStockLocationHeaders(array $locations, string $delimiter = ','): string
 {
     $locationHeaders = '';
 
     foreach ($locations as $locationName) {
-        $locationHeaders .= ',"location_' . $locationName . '"';
+        $locationHeaders .= $delimiter . '"location_' . $locationName . '"';
     }
 
     return $locationHeaders;
 }
 
-function generateAttributeHeaders(array $attributeNames): string
+function generateAttributeHeaders(array $attributeNames, string $delimiter = ','): string
 {
     $attributeHeaders = '';
     unset($attributeNames[-1]);
 
     foreach ($attributeNames as $attributeName) {
-        $attributeHeaders .= ',"attribute_' . $attributeName . '"';
+        $attributeHeaders .= $delimiter . '"attribute_' . $attributeName . '"';
     }
 
     return $attributeHeaders;
+}
+
+/**
+ * Chooses the separator of a CSV file from its header line: ';' when semicolons outnumber commas
+ * (Excel with Turkish or most European regional settings), otherwise ','.
+ */
+function detectCsvDelimiter(string $headerLine): string
+{
+    return substr_count($headerLine, ';') > substr_count($headerLine, ',') ? ';' : ',';
 }
 
 /**
@@ -49,7 +63,12 @@ function getCsvFile(string $fileName, array &$failedLines = [], array &$headers 
             fseek($csvFile, 3);
         }
 
-        $parsedHeaders = fgetcsv($csvFile);
+        // Accept both ',' and ';' separated files: read the header line, then rewind to the start of the data.
+        $dataStart = ftell($csvFile);
+        $delimiter = detectCsvDelimiter((string) fgets($csvFile));
+        fseek($csvFile, $dataStart);
+
+        $parsedHeaders = fgetcsv($csvFile, 0, $delimiter);
 
         if (!is_array($parsedHeaders) || $parsedHeaders === [null]) {
             fclose($csvFile);
@@ -60,7 +79,7 @@ function getCsvFile(string $fileName, array &$failedLines = [], array &$headers 
         $headers = $parsedHeaders;
         $rowIndex = 0;
 
-        while (($row = fgetcsv($csvFile)) !== false) {
+        while (($row = fgetcsv($csvFile, 0, $delimiter)) !== false) {
             if ($row !== [null]) {
                 if (is_array($row) && count($headers) === count($row)) {
                     $csvRows[$rowIndex] = array_combine($headers, $row);

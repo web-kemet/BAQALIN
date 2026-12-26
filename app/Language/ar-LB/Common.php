@@ -81,4 +81,5 @@ return [
     'zip'                            => 'الرقم البريدى',
     'language_switched' => 'تم تغيير اللغة',
     'customer_display' => 'شاشة العميل',
+    'download_import_template_semicolon' => 'تنزيل القالب (مفصول بفاصلة منقوطة ; لبرنامج Excel بإعدادات تركية أو أوروبية)',
 ];

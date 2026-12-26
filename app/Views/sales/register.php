@@ -136,11 +136,48 @@ helper('url');
                     <button id="new_item_button" class="btn btn-info btn-sm pull-right modal-dlg" data-btn-new="<?= lang('Common.new') ?>" data-btn-submit="<?= lang('Common.submit') ?>" data-href="<?= "items/view" ?>" title="<?= lang(ucfirst($controller_name) . ".new_item") ?>">
                         <i class="ti ti-tag"></i>&nbsp;<?= lang(ucfirst($controller_name) . ".new_item") ?>
                     </button>
+                    <?php if (!empty($can_quick_add)) { ?>
+                        <button type="button" id="quick_add_toggle" class="btn btn-default btn-sm pull-right" title="<?= lang('Sales.quick_add_toggle') ?>">
+                            <i class="ti ti-barcode"></i>&nbsp;<?= lang('Sales.quick_add_toggle') ?>
+                        </button>
+                    <?php } ?>
                 </li>
             </ul>
         </div>
     <?= form_close() ?>
 
+
+    <?php if (!empty($can_quick_add)) { ?>
+    <!-- Quick add: barcode + name + price + opening stock, then the item is scanned into the cart -->
+    <div class="panel panel-default pos-quick-add" id="quick_add_panel" style="display: none;">
+        <div class="panel-body">
+            <?= form_open('sales/quickAddItem', ['id' => 'quick_add_form']) ?>
+                <div class="pos-quick-add-grid">
+                    <div>
+                        <label for="quick_add_item_number"><?= lang('Sales.quick_add_barcode') ?></label>
+                        <input type="text" id="quick_add_item_number" name="item_number" class="form-control input-sm bidi pos-mono" autocomplete="off" maxlength="255">
+                    </div>
+                    <div>
+                        <label for="quick_add_name"><?= lang('Sales.quick_add_name') ?></label>
+                        <input type="text" id="quick_add_name" name="name" class="form-control input-sm" autocomplete="off" maxlength="255">
+                    </div>
+                    <div>
+                        <label for="quick_add_unit_price"><?= lang('Sales.quick_add_price') ?></label>
+                        <input type="text" id="quick_add_unit_price" name="unit_price" class="form-control input-sm bidi" inputmode="decimal" autocomplete="off">
+                    </div>
+                    <div>
+                        <label for="quick_add_quantity"><?= lang('Sales.quick_add_quantity') ?></label>
+                        <input type="text" id="quick_add_quantity" name="quantity" class="form-control input-sm bidi" inputmode="decimal" autocomplete="off" value="1">
+                    </div>
+                    <div class="pos-quick-add-actions">
+                        <button type="submit" id="quick_add_submit" class="btn btn-success btn-sm"><i class="ti ti-check"></i>&nbsp;<?= lang('Sales.quick_add_button') ?></button>
+                        <button type="button" id="quick_add_cancel" class="btn btn-default btn-sm"><?= lang('Sales.quick_add_cancel') ?></button>
+                    </div>
+                </div>
+            <?= form_close() ?>
+        </div>
+    </div>
+    <?php } ?>
 
     <!-- Sale Items List -->
 
@@ -871,6 +908,57 @@ helper('url');
                 }
             }
         }
+
+        // Quick add (only rendered when the user holds the items permission)
+        const $quickPanel = $('#quick_add_panel');
+
+        $('#quick_add_toggle').click(function() {
+            if ($quickPanel.is(':visible')) {
+                $quickPanel.slideUp(120, function() { $('#item').trigger('focus'); });
+            } else {
+                $quickPanel.slideDown(120, function() { $('#quick_add_item_number').trigger('focus'); });
+            }
+        });
+
+        $('#quick_add_cancel').click(function() {
+            $quickPanel.slideUp(120, function() { $('#item').trigger('focus'); });
+        });
+
+        $('#quick_add_form').submit(function(event) {
+            event.preventDefault();
+
+            const $form = $(this);
+            const $submit = $('#quick_add_submit').prop('disabled', true);
+            const barcode = $.trim($('#quick_add_item_number').val());
+
+            $.post($form.attr('action'), $form.serialize(), function(response) {
+                $submit.prop('disabled', false);
+
+                if (response && response.success) {
+                    $form[0].reset();
+                    $('#quick_add_quantity').val('1');
+                    $quickPanel.slideUp(120);
+
+                    if (window.POS_TOAST) {
+                        POS_TOAST(response.message, 'success');
+                    }
+
+                    // Scan the new barcode into the cart through the normal add flow.
+                    $('#item').val(barcode);
+                    $('#add_item_form').submit();
+                } else {
+                    if (window.POS_TOAST) {
+                        POS_TOAST(response ? response.message : '', 'danger');
+                    }
+                    $('#quick_add_item_number').trigger('focus');
+                }
+            }, 'json').fail(function() {
+                $submit.prop('disabled', false);
+                if (window.POS_TOAST) {
+                    POS_TOAST(<?= json_encode(lang('Sales.quick_add_failed'), JSON_UNESCAPED_UNICODE) ?>, 'danger');
+                }
+            });
+        });
 
         $('[name="price"],[name="quantity"],[name="discount"],[name="description"],[name="serialnumber"],[name="discounted_total"]').change(function() {
             $(this).parents('tr').prevAll('form:first').submit()

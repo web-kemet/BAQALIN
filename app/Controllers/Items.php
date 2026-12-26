@@ -1205,7 +1205,9 @@ class Items extends Secure_Controller
         $name = 'import_items.csv';
         $allowed_locations = $this->stock_location->get_allowed_locations();
         $allowedAttributes = $this->attribute->getDefinitionNames();
-        $data = generateImportItemsCsv($allowed_locations, $allowedAttributes);
+        // ?delimiter=semicolon produces a template for Excel installs that use ';' as list separator (e.g. Turkish locale)
+        $delimiter = $this->request->getGet('delimiter') === 'semicolon' ? ';' : ',';
+        $data = generateImportItemsCsv($allowed_locations, $allowedAttributes, $delimiter);
 
         return $this->response->download($name, $data);
     }
