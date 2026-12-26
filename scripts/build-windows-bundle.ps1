@@ -272,7 +272,6 @@ Invoke-Native $csc @(
     (Join-Path $Pkg 'launcher\BAQALIN.cs')
 )
 
-Copy-Item -LiteralPath $icon -Destination (Join-Path $Build 'app.ico') -Force
 
 # ---------------------------------------------------------------------------
 if ($SkipInstaller) {
