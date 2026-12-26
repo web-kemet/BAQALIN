@@ -88,21 +88,43 @@ jobs:
 
       - name: Install silently and smoke-test the launcher
         shell: pwsh
+        timeout-minutes: 15
         run: |
           $root = Join-Path $env:LOCALAPPDATA 'BAQALIN'
-          Start-Process -FilePath 'dist\BAQALIN-Setup.exe' -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait
-          if (-not (Test-Path -LiteralPath (Join-Path $root 'data\.initialized'))) {
-              Get-Content -LiteralPath (Join-Path $root 'data\setup.log') -ErrorAction SilentlyContinue
-              throw 'First-run database setup did not complete.'
+          $installLog = Join-Path $env:RUNNER_TEMP 'baqalin-install.log'
+
+          # Logs are printed as one annotation per file, so they can be read without the raw job log.
+          function Show-Log([string]$Path, [string]$Title) {
+              if (Test-Path -LiteralPath $Path) {
+                  $text = (Get-Content -LiteralPath $Path -Tail 60 -ErrorAction SilentlyContinue) -join '%0A'
+                  Write-Host ('::error title=' + $Title + '::' + $text)
+              }
           }
-          if (-not (Select-String -LiteralPath (Join-Path $root 'app\.env') -Pattern 'encryption.key' -Quiet)) {
-              throw 'encryption.key was not written to app\.env.'
+          function Show-AllLogs {
+              Show-Log (Join-Path $root 'data\setup.log') 'setup.log'
+              Show-Log (Join-Path $root 'data\launcher.log') 'launcher.log'
+              Show-Log $installLog 'installer.log'
+              Get-ChildItem -LiteralPath (Join-Path $root 'data\mariadb') -Filter '*.err' -ErrorAction SilentlyContinue |
+                  ForEach-Object { Show-Log $_.FullName ('mariadb ' + $_.Name) }
           }
 
-          $launcher = Start-Process -FilePath (Join-Path $root 'BAQALIN.exe') -PassThru
-          $ok = $false
+          $launcher = $null
           try {
-              for ($i = 0; $i -lt 60 -and -not $ok; $i++) {
+              $setup = Start-Process -FilePath 'dist\BAQALIN-Setup.exe' `
+                  -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=$installLog" -PassThru
+              if (-not $setup.WaitForExit(600000)) { throw 'The installer did not finish within 10 minutes.' }
+              if ($setup.ExitCode -ne 0) { throw "The installer exited with code $($setup.ExitCode)." }
+              if (-not (Test-Path -LiteralPath (Join-Path $root 'data\.initialized'))) {
+                  throw 'First-run database setup did not complete.'
+              }
+              if (-not (Select-String -LiteralPath (Join-Path $root 'app\.env') -Pattern 'encryption.key' -Quiet)) {
+                  throw 'encryption.key was not written to app\.env.'
+              }
+              Write-Host 'Installed and first-run setup complete.'
+
+              $launcher = Start-Process -FilePath (Join-Path $root 'BAQALIN.exe') -PassThru
+              $ok = $false
+              for ($i = 0; $i -lt 40 -and -not $ok; $i++) {
                   try {
                       $r = Invoke-WebRequest -Uri 'http://127.0.0.1:8085/' -UseBasicParsing -TimeoutSec 5
                       $ok = ($r.StatusCode -eq 200)
@@ -114,10 +136,13 @@ jobs:
               if (-not $ok) { throw 'The web app did not answer with HTTP 200 on port 8085.' }
               Write-Host 'Web app answered 200.'
           }
+          catch {
+              Show-AllLogs
+              throw
+          }
           finally {
-              Get-Content -LiteralPath (Join-Path $root 'data\launcher.log') -ErrorAction SilentlyContinue
-              Stop-Process -Id $launcher.Id -Force -ErrorAction SilentlyContinue
-              & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'tools\stop-processes.ps1') -AppRoot $root
+              if ($launcher) { Stop-Process -Id $launcher.Id -Force -ErrorAction SilentlyContinue }
+              Start-Process -FilePath 'powershell.exe' -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $root 'tools\stop-processes.ps1'), '-AppRoot', $root -Wait -ErrorAction SilentlyContinue
           }
 
       - name: Upload installer artifact
