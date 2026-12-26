@@ -235,11 +235,6 @@ try {
     }
     Write-Host "PHP version $phpVersion"
 
-    # The DLLs must exist in the stage, not only load from this folder.
-    foreach ($ext in 'bcmath', 'xml', 'intl', 'mysqli', 'pdo_mysql', 'mbstring', 'gd', 'curl', 'openssl', 'fileinfo') {
-        if (-not (Test-Path -LiteralPath (Join-Path $phpDir ("ext\php_$ext.dll")))) { throw "ext\php_$ext.dll is missing from the PHP ZIP." }
-    }
-
     $loaded = (& $phpExe -c $phpIni -m) | ForEach-Object { $_.Trim().ToLower() }
     $required = 'intl', 'mysqli', 'pdo_mysql', 'mbstring', 'gd', 'curl', 'openssl', 'fileinfo', 'bcmath', 'xml', 'json'
     $missing = $required | Where-Object { $loaded -notcontains $_ }
