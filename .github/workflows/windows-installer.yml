@@ -106,6 +106,9 @@ jobs:
               Show-Log $installLog 'installer.log'
               Get-ChildItem -LiteralPath (Join-Path $root 'data\mariadb') -Filter '*.err' -ErrorAction SilentlyContinue |
                   ForEach-Object { Show-Log $_.FullName ('mariadb ' + $_.Name) }
+              Show-Log (Join-Path $root 'app\writable\logs\php-errors.log') 'php-errors.log'
+              Get-ChildItem -LiteralPath (Join-Path $root 'app\writable\logs') -Filter 'log-*.php' -ErrorAction SilentlyContinue |
+                  ForEach-Object { Show-Log $_.FullName ('ci ' + $_.Name) }
           }
 
           $launcher = $null
@@ -124,16 +127,19 @@ jobs:
 
               $launcher = Start-Process -FilePath (Join-Path $root 'BAQALIN.exe') -PassThru
               $ok = $false
-              for ($i = 0; $i -lt 40 -and -not $ok; $i++) {
+              $lastErr = ''
+              for ($i = 0; $i -lt 60 -and -not $ok; $i++) {
                   try {
-                      $r = Invoke-WebRequest -Uri 'http://127.0.0.1:8085/' -UseBasicParsing -TimeoutSec 5
+                      $r = Invoke-WebRequest -Uri 'http://127.0.0.1:8085/' -UseBasicParsing -TimeoutSec 10 -MaximumRedirection 0
                       $ok = ($r.StatusCode -eq 200)
+                      if (-not $ok) { $lastErr = 'status ' + $r.StatusCode }
                   }
                   catch {
+                      $lastErr = $_.Exception.Message
                       Start-Sleep -Seconds 3
                   }
               }
-              if (-not $ok) { throw 'The web app did not answer with HTTP 200 on port 8085.' }
+              if (-not $ok) { throw ('The web app did not answer with HTTP 200 on port 8085. Last response: ' + $lastErr) }
               Write-Host 'Web app answered 200.'
           }
           catch {
