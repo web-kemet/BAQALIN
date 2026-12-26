@@ -194,7 +194,8 @@ database.default.DBPrefix = 'ospos_'
 
         # 5. Encryption and throttle keys. Runs from the PHP folder so the relative extension_dir resolves.
         Write-Log 'Generating encryption and throttle keys (spark env:provision).'
-        Invoke-Hidden $PhpExe @('-c', "`"$PhpIni`"", "`"$(Join-Path $AppDir 'spark')`"", 'env:provision') $PhpDir
+        # display_errors=stderr makes PHP fatal errors show up in setup.log (php.ini keeps them off for the web runtime).
+        Invoke-Hidden $PhpExe @('-c', "`"$PhpIni`"", '-d', 'display_errors=stderr', '-d', 'display_startup_errors=1', "`"$(Join-Path $AppDir 'spark')`"", 'env:provision') $PhpDir
 
         New-Item -ItemType File -Force -Path $Marker | Out-Null
         Write-Log 'Setup complete. Sign in to BAQALIN to create the tables and the first admin account.'
@@ -202,6 +203,11 @@ database.default.DBPrefix = 'ospos_'
 }
 catch {
     Write-Log ('ERROR: ' + $_.Exception.Message)
+    $phpLog = Join-Path $AppDir 'writable\logs\php-errors.log'
+    if (Test-Path -LiteralPath $phpLog) {
+        Write-Log 'Last lines of php-errors.log:'
+        Get-Content -LiteralPath $phpLog -Tail 40 | ForEach-Object { Write-Log ('  ' + $_) }
+    }
     $exitCode = 1
     if ($createdData -and -not (Test-Path -LiteralPath $Marker)) {
         # Remove a half-built data folder so the next run starts clean.
