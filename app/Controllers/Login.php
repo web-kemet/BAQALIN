@@ -25,10 +25,6 @@ class Login extends BaseController
             $migration = new MY_Migration(config('Migrations'));
             $config = config(OSPOS::class)->settings;
 
-            $gcaptchaEnabled = array_key_exists('gcaptcha_enable', $config)
-                ? $config['gcaptcha_enable']
-                : false;
-
             $migration->migrateToCI4();
 
             $currentVersion = MY_Migration::getCurrentVersion();
@@ -49,7 +45,6 @@ class Login extends BaseController
                 'isNewInstall'    => $currentVersion === 0,
                 'isLatest'        => $latestVersion === $currentVersion,
                 'latestVersion'   => $latestVersion,
-                'gcaptchaEnabled' => $gcaptchaEnabled,
                 'config'          => $config,
                 'validation'      => $validation
             ];

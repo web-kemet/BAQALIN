@@ -259,48 +259,6 @@
             </div>
 
             <div class="form-group form-group-sm">
-                <?= form_label(lang('Config.gcaptcha_enable'), 'gcaptcha_enable', ['class' => 'control-label col-xs-3 col-sm-2']) ?>
-                <div class="col-xs-9">
-                    <?= form_checkbox([
-                        'name'    => 'gcaptcha_enable',
-                        'id'      => 'gcaptcha_enable',
-                        'value'   => 'gcaptcha_enable',
-                        'checked' => $config['gcaptcha_enable'] == 1
-                    ]) ?>
-                    &nbsp;
-                    <label class="control-label">
-                        <a href="https://www.google.com/recaptcha/admin" target="_blank">
-                            <span class="glyphicon glyphicon-info-sign" data-toggle="tooltip" data-placement="right" title="<?= lang('Config.gcaptcha_tooltip') ?>"></span>
-                        </a>
-                    </label>
-                </div>
-            </div>
-
-            <div class="form-group form-group-sm">
-                <?= form_label(lang('Config.gcaptcha_site_key'), 'config_gcaptcha_site_key', ['class' => 'control-label col-xs-3 col-sm-2 required', 'id' => 'config_gcaptcha_site_key']) ?>
-                <div class="col-xs-9 col-sm-6 col-md-5 col-lg-4">
-                    <?= form_input([
-                        'name'  => 'gcaptcha_site_key',
-                        'id'    => 'gcaptcha_site_key',
-                        'class' => 'form-control input-sm required',
-                        'value' => $config['gcaptcha_site_key']
-                    ]) ?>
-                </div>
-            </div>
-
-            <div class="form-group form-group-sm">
-                <?= form_label(lang('Config.gcaptcha_secret_key'), 'config_gcaptcha_secret_key', ['class' => 'control-label col-xs-3 col-sm-2 required', 'id' => 'config_gcaptcha_secret_key']) ?>
-                <div class="col-xs-9 col-sm-6 col-md-5 col-lg-4">
-                    <?= form_input([
-                        'name'  => 'gcaptcha_secret_key',
-                        'id'    => 'gcaptcha_secret_key',
-                        'class' => 'form-control input-sm required',
-                        'value' => $config['gcaptcha_secret_key']
-                    ]) ?>
-                </div>
-            </div>
-
-            <div class="form-group form-group-sm">
                 <?= form_label(lang('Config.suggestions_layout'), 'suggestions_layout', ['class' => 'control-label col-xs-3 col-sm-2']) ?>
                 <div class="col-xs-3">
                     <div class="input-group">
@@ -454,21 +412,6 @@
 <script type="text/javascript">
     // Validation and submit handling
     $(document).ready(function() {
-        const enable_disable_gcaptcha_enable = (function() {
-            const gcaptcha_enable = $("#gcaptcha_enable").is(":checked");
-            if (gcaptcha_enable) {
-                $("#gcaptcha_site_key, #gcaptcha_secret_key").prop("disabled", !gcaptcha_enable).addClass("text-danger required");
-                $("#config_gcaptcha_site_key, #config_gcaptcha_secret_key").addClass("text-danger required");
-            } else {
-                $("#gcaptcha_site_key, #gcaptcha_secret_key").prop("disabled", gcaptcha_enable).removeClass("text-danger required");
-                $("#config_gcaptcha_site_key, #config_gcaptcha_secret_key").removeClass("text-danger required");
-            }
-
-            return arguments.callee;
-        })();
-
-        $("#gcaptcha_enable").change(enable_disable_gcaptcha_enable);
-
         $('#general_config_form').validate($.extend(form_support.handler, {
 
             errorLabelContainer: "#general_error_message_box",
@@ -481,12 +424,6 @@
                 default_sales_discount: {
                     required: true,
                     remote: "<?= "$controller_name/checkNumeric" ?>"
-                },
-                gcaptcha_site_key: {
-                    required: "#gcaptcha_enable:checked"
-                },
-                gcaptcha_secret_key: {
-                    required: "#gcaptcha_enable:checked"
                 }
             },
 
@@ -498,19 +435,12 @@
                 lines_per_page: {
                     required: "<?= lang('Config.lines_per_page_required') ?>",
                     number: "<?= lang('Config.lines_per_page_number') ?>"
-                },
-                gcaptcha_site_key: {
-                    required: "<?= lang('Config.gcaptcha_site_key_required') ?>"
-                },
-                gcaptcha_secret_key: {
-                    required: "<?= lang('Config.gcaptcha_secret_key_required') ?>"
                 }
             },
 
             submitHandler: function(form) {
                 $(form).ajaxSubmit({
                     beforeSerialize: function(arr, $form, options) {
-                        $("#gcaptcha_site_key, #gcaptcha_secret_key").prop("disabled", false);
                         return true;
                     },
                     success: function(response) {
@@ -519,8 +449,6 @@
                         }, {
                             type: response.success ? 'success' : 'danger'
                         })
-                        // Set back disabled state
-                        enable_disable_gcaptcha_enable();
                     },
                     dataType: 'json'
                 });

@@ -127,9 +127,3 @@ footer a:not(:hover) {
 }
 
 /* Specific Styling */
-@media (max-width: 359.98px) {
-    .g-recaptcha {
-        overflow-x: auto; /* Makes sure reCAPTCHA is usable on the smallest screens */
-        min-height: 86px;
-    }
-}

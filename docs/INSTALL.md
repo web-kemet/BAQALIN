@@ -102,6 +102,49 @@ docker compose up -d
 
 The `env:provision` command writes the secrets to `docker-config/.env`, which is bind-mounted into the container at `/run/ospos-config`. Once generated, the keys persist across container recreation and image upgrades.
 
+### Windows store PC (Windows 10/11, 4-8 GB RAM, small SSD or HDD)
+
+Docker Desktop on Windows runs the containers inside a WSL2 Linux VM. Give that VM only the memory it needs, so Windows and the POS stay responsive.
+
+1. Enable virtualization (Intel VT-x or AMD-V) in the BIOS.
+2. In an administrator PowerShell run `wsl --install`, then restart.
+3. Install Docker Desktop and keep the WSL2 backend enabled. Check Docker's current licence terms for commercial use.
+4. Limit the WSL2 VM by creating `%UserProfile%\.wslconfig` (use `memory=2GB` on a 4 GB PC):
+
+   ```ini
+   [wsl2]
+   memory=3GB
+   processors=2
+   ```
+
+   Then run `wsl --shutdown` and start Docker Desktop again.
+5. Open the Ubuntu terminal and keep the repository inside the Linux file system (for example `~/BAQALIN`), not under `/mnt/c`, which is much slower.
+6. Run `./scripts/docker-setup.sh`. The first build takes a while on an older CPU or an HDD.
+
+If port 80 is already used on the PC, set `OSPOS_HTTP_PORT` (for example `OSPOS_HTTP_PORT=8080 ./scripts/docker-setup.sh`) and open `http://localhost:8080/`.
+
+The POS containers are limited to 768 MB (OSPOS) and 512 MB (MariaDB), so up to about 1.3 GB, plus the WSL2 VM. These limits are set in `docker-compose.yml` and `docker/docker-mysql.yml`; they were not measured on real hardware. With 8 GB RAM this should be comfortable. With 4 GB, close other programs and keep the WSL2 limit at 2 GB.
+
+### Installing on a PC without internet
+
+The build and the first start need internet access (to download base images and npm/Composer packages). After that, OSPOS runs offline. To move the install to an offline store PC:
+
+1. On any PC with internet and Docker, from the repository root:
+
+   ```bash
+   docker compose build ospos
+   docker pull mariadb:10.6
+   docker save ospos-local:latest mariadb:10.6 | gzip > ospos-store.tar.gz
+   ```
+
+2. Copy `ospos-store.tar.gz` and the repository folder to the store PC. Install Docker there first.
+3. Load the images and start the stack without building:
+
+   ```bash
+   gunzip -c ospos-store.tar.gz | docker load
+   ./scripts/docker-setup.sh --skip-build
+   ```
+
 ### Throttle and encryption keys
 
 OpenSourcePOS runs on two runtime secrets:

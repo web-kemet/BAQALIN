@@ -54,7 +54,6 @@ class ContentSecurityPolicy extends BaseConfig
      */
     public $defaultSrc = [
         'self',
-        'www.google.com',
     ];
 
     /**
@@ -66,7 +65,6 @@ class ContentSecurityPolicy extends BaseConfig
         'self',
         'unsafe-inline',
         'unsafe-eval',
-        'www.google.com www.gstatic.com'
     ];
 
     /**
@@ -93,7 +91,6 @@ class ContentSecurityPolicy extends BaseConfig
         'self',
         'unsafe-inline',
         'nonce-{csp-style-nonce}',
-        'https://fonts.googleapis.com',
     ];
 
     /**
@@ -156,8 +153,6 @@ class ContentSecurityPolicy extends BaseConfig
      */
     public $fontSrc = [
         'self',
-        'fonts.googleapis.com',
-        'fonts.gstatic.com',
     ];
 
     /**

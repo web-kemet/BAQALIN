@@ -4,7 +4,6 @@
  * @var bool $isLatest
  * @var bool $isNewInstall
  * @var string $latestVersion
- * @var bool $gcaptchaEnabled
  * @var CodeIgniter\HTTP\IncomingRequest $request
  * @var array $config
  * @var $validation
@@ -149,10 +148,6 @@ $pos_dir = $pos_is_rtl ? 'rtl' : 'ltr';
                         </div>
                     <?php endif; ?>
 
-                    <?php if ($gcaptchaEnabled): ?>
-                        <script src="https://www.google.com/recaptcha/api.js"></script>
-                        <div class="g-recaptcha mb-3" style="text-align: center;" data-sitekey="<?= esc($config['gcaptcha_site_key']) ?>"></div>
-                    <?php endif; ?>
                 </div>
 
                 <div class="d-grid">

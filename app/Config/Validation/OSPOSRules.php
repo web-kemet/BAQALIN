@@ -41,17 +41,6 @@ class OSPOSRules
             return false;
         }
 
-        $gcaptcha_enabled = array_key_exists('gcaptcha_enable', $this->config) && $this->config['gcaptcha_enable'];
-        if ($gcaptcha_enabled) {
-            $g_recaptcha_response = $this->request->getPost('g-recaptcha-response');
-
-            if (!$this->gcaptcha_check($g_recaptcha_response)) {
-                $error = lang('Login.invalid_gcaptcha');
-
-                return false;
-            }
-        }
-
         // Never attempt a login without a usable password. Employee::login() starts the session on
         // success, so reject missing, empty and whitespace-only values (the same values the
         // 'required' rule rejects) before it runs; otherwise the session would outlive the failure.
@@ -69,39 +58,6 @@ class OSPOSRules
         }
 
         return true;
-    }
-
-    /**
-     * Checks to see if GCaptcha verification was successful.
-     *
-     * @return bool true on successful GCaptcha verification or false if GCaptcha failed.
-     */
-    protected function gcaptcha_check($response): bool
-    {
-        if (!empty($response)) {
-            $check = [
-                'secret'   => $this->config['gcaptcha_secret_key'],
-                'response' => $response,
-                'remoteip' => $this->request->getIPAddress()
-            ];
-
-            $ch = curl_init();
-
-            curl_setopt($ch, CURLOPT_URL, "https://www.google.com/recaptcha/api/siteverify");
-            curl_setopt($ch, CURLOPT_POST, true);
-            curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($check));
-            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-
-            $result = curl_exec($ch);
-
-            $status = json_decode($result, true);
-
-            if (!empty($status['success'])) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /**

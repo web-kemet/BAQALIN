@@ -21,6 +21,16 @@ services:
           - app_net
         volumes:
           - mysql:/var/lib/mysql:rw
+        # Sized for a single-store PC with 4-8 GB RAM shared with Windows and Docker.
+        command:
+          - --innodb-buffer-pool-size=128M
+          - --innodb-log-file-size=32M
+          - --performance-schema=OFF
+          - --max-connections=40
+        deploy:
+          resources:
+            limits:
+              memory: 512M
         environment:
           - MYSQL_ROOT_PASSWORD=pointofsale
           - MYSQL_DATABASE=ospos

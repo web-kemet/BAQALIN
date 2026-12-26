@@ -49,7 +49,16 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && docker-php-ext-install mysqli bcmath intl gd \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/* \
-    && a2enmod rewrite
+    && a2enmod rewrite \
+    && printf '%s\n' \
+        '<IfModule mpm_prefork_module>' \
+        '    StartServers              2' \
+        '    MinSpareServers           1' \
+        '    MaxSpareServers           3' \
+        '    MaxRequestWorkers         8' \
+        '    MaxConnectionsPerChild    500' \
+        '</IfModule>' > /etc/apache2/conf-available/ospos-low-memory.conf \
+    && a2enconf ospos-low-memory
 
 RUN echo "date.timezone = \"\${PHP_TIMEZONE}\"" > /usr/local/etc/php/conf.d/timezone.ini \
     && echo "expose_php = Off" > /usr/local/etc/php/conf.d/security.ini

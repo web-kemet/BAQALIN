@@ -41,7 +41,6 @@ The features include:
 - Multilanguage
 - Selectable Bootstrap based UI theme with Bootswatch
 - MailChimp integration
-- Optional Google reCAPTCHA to protect the login page from brute force attacks
 - GDPR ready
 
 ## 🧪 Live Demo

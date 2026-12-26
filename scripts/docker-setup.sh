@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # First-time setup for the Docker install of OSPOS.
 #
-#   ./scripts/docker-setup.sh
+#   ./scripts/docker-setup.sh               # build from source (needs internet once)
+#   ./scripts/docker-setup.sh --skip-build  # use an image already loaded with `docker load` (offline PC)
 #
 # 1. Builds the image from this repository (PHP + Composer + npm/gulp are all run inside Docker).
 # 2. Creates docker-config/ (holds .env with the two runtime secrets; never copied into the image).
@@ -19,8 +20,12 @@ if ! command -v docker >/dev/null 2>&1; then
     exit 1
 fi
 
-echo "==> Building the image from this repository"
-docker compose build ospos
+if [ "${1:-}" = "--skip-build" ]; then
+    echo "==> Skipping build; using the existing ospos-local image"
+else
+    echo "==> Building the image from this repository"
+    docker compose build ospos
+fi
 
 echo "==> Preparing docker-config/"
 mkdir -p docker-config
