@@ -75,8 +75,8 @@ return [
     'unknown'                        => 'Onbekend',
     'view_recent_sales'              => 'Bekijk recente verkoop',
     'welcome'                        => 'Welkom',
-    'welcome_message'                => 'Welkom bij OSPOS, klik op een module hieronder om te beginnen.',
+    'welcome_message'                => 'Welkom bij BAQALIN, klik op een module hieronder om te beginnen.',
     'yes'                            => 'Ja',
-    'you_are_using_ospos'            => 'U gebruikt Open Source Point Of Sale Version',
+    'you_are_using_ospos'            => 'U gebruikt BAQALIN Version',
     'zip'                            => 'Postcode',
 ];

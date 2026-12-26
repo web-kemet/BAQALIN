@@ -75,7 +75,7 @@ return [
     'unknown'                        => 'Nieznany',
     'view_recent_sales'              => 'Wyświetl ostatnie sprzedaże',
     'welcome'                        => 'Witamy',
-    'welcome_message'                => 'Witamy w OSPOS, kliknij moduł, aby rozpocząć.',
+    'welcome_message'                => 'Witamy w BAQALIN, kliknij moduł, aby rozpocząć.',
     'yes'                            => '',
     'you_are_using_ospos'            => '',
     'zip'                            => 'Kod pocztowy',

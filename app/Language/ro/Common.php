@@ -75,7 +75,7 @@ return [
     'unknown'                        => 'Necunoscut',
     'view_recent_sales'              => 'Vezi vânzările recente',
     'welcome'                        => 'Bun venit',
-    'welcome_message'                => 'Bine ați venit la OSPOS, faceți clic pe un modul de mai jos pentru a începe.',
+    'welcome_message'                => 'Bine ați venit la BAQALIN, faceți clic pe un modul de mai jos pentru a începe.',
     'yes'                            => 'Da',
     'you_are_using_ospos'            => '',
     'zip'                            => 'Cod poștal',

@@ -75,8 +75,8 @@ return [
     'unknown'                        => 'Неизвестно',
     'view_recent_sales'              => 'Посмотреть недавние продажи',
     'welcome'                        => 'Добро пожаловать',
-    'welcome_message'                => 'Добро пожаловать в OSPOS, нажмите на модули ниже, чтобы начать.',
+    'welcome_message'                => 'Добро пожаловать в BAQALIN, нажмите на модули ниже, чтобы начать.',
     'yes'                            => 'Да',
-    'you_are_using_ospos'            => 'Вы используете Open Source Point Of Sale, версия',
+    'you_are_using_ospos'            => 'Вы используете BAQALIN, версия',
     'zip'                            => 'Почтовый индекс',
 ];

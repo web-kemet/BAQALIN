@@ -75,7 +75,7 @@ return [
     'unknown'                        => 'Ukendt',
     'view_recent_sales'              => 'Se seneste salg',
     'welcome'                        => 'Velkommen',
-    'welcome_message'                => 'Velkommen til OSPOS. Klik på et modul forneden for at komme i gang.',
+    'welcome_message'                => 'Velkommen til BAQALIN. Klik på et modul forneden for at komme i gang.',
     'yes'                            => '',
     'you_are_using_ospos'            => '',
     'zip'                            => 'Postnummer',

@@ -75,8 +75,8 @@ return [
     'unknown'                        => 'Neznámý',
     'view_recent_sales'              => 'Zobrazit nedávné prodeje',
     'welcome'                        => 'Vítejte',
-    'welcome_message'                => 'Vítejte v OSPOS, vyberte si z modulů dole pro pokračování.',
+    'welcome_message'                => 'Vítejte v BAQALIN, vyberte si z modulů dole pro pokračování.',
     'yes'                            => '',
-    'you_are_using_ospos'            => 'Používáte Open Source Point Of Sale verze',
+    'you_are_using_ospos'            => 'Používáte BAQALIN verze',
     'zip'                            => 'PSČ',
 ];

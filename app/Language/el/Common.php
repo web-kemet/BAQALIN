@@ -75,8 +75,8 @@ return [
     'unknown'                        => 'Άγνωστο',
     'view_recent_sales'              => 'Εμφάνιση Πρόσφατων Πωλήσεων',
     'welcome'                        => 'Καλωσήρθατε',
-    'welcome_message'                => 'Καλωσορίσατε στο OSPOS, επιλέξτε μια από τις παρακάτω ενότητες για να ξεκινήσετε.',
+    'welcome_message'                => 'Καλωσορίσατε στο BAQALIN, επιλέξτε μια από τις παρακάτω ενότητες για να ξεκινήσετε.',
     'yes'                            => '',
-    'you_are_using_ospos'            => 'Χρησιμοποιείτε την Open Source Point Of Sale έκδοση',
+    'you_are_using_ospos'            => 'Χρησιμοποιείτε την BAQALIN έκδοση',
     'zip'                            => 'Ταχ.Κωδικας',
 ];

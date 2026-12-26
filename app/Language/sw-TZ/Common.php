@@ -75,7 +75,7 @@ return [
     'unknown'                        => 'Haijulikani',
     'view_recent_sales'              => 'Angalia Mauzo ya Hivi Karibuni',
     'welcome'                        => 'Karibu',
-    'welcome_message'                => 'Karibu OSPOS, bonyeza moduli hapa chini kuanza.',
+    'welcome_message'                => 'Karibu BAQALIN, bonyeza moduli hapa chini kuanza.',
     'yes'                            => 'Ndiyo',
     'you_are_using_ospos'            => '',
     'zip'                            => 'Namba ya Posta',

@@ -75,7 +75,7 @@ return [
     'unknown'                        => 'Nepoznato',
     'view_recent_sales'              => 'Pogledaj nedavne prodaje',
     'welcome'                        => 'Dobrodošli',
-    'welcome_message'                => 'Dobrodošli u OSPOS, kliknite na modul ispod da biste započeli.',
+    'welcome_message'                => 'Dobrodošli u BAQALIN, kliknite na modul ispod da biste započeli.',
     'yes'                            => '',
     'you_are_using_ospos'            => '',
     'zip'                            => 'Poštanski broj',

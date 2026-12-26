@@ -75,8 +75,8 @@ return [
     'unknown'                        => 'Tidak diketahui',
     'view_recent_sales'              => 'Lihat Penjualan Terkini',
     'welcome'                        => 'Selamat Datang',
-    'welcome_message'                => 'Selamat Datang di OSPOS, klik modul di bawah ini untuk memulai.',
+    'welcome_message'                => 'Selamat Datang di BAQALIN, klik modul di bawah ini untuk memulai.',
     'yes'                            => 'Iya',
-    'you_are_using_ospos'            => 'Anda menggunakan Open Source Point Of Sale Versi',
+    'you_are_using_ospos'            => 'Anda menggunakan BAQALIN Versi',
     'zip'                            => 'Kode POS',
 ];

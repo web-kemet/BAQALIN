@@ -33,7 +33,7 @@ $pos_language_options = [
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <base href="<?= base_url() ?>">
-    <title><?= esc($config['company']) . ' | ' . lang('Common.powered_by', ['app' => 'OSPOS', 'version' => esc(config('App')->application_version)]) ?></title>
+    <title><?= esc($config['company']) . ' | ' . lang('Common.powered_by', ['app' => 'BAQALIN', 'version' => esc(config('App')->application_version)]) ?></title>
     <meta name="robots" content="noindex, nofollow">
     <link rel="shortcut icon" type="image/x-icon" href="images/favicon.ico">
     <?php $theme = (empty($config['theme']) ? 'flatly' : esc($config['theme'])); ?>
@@ -132,7 +132,7 @@ $pos_language_options = [
                         <span class="icon-bar"></span>
                     </button>
 
-                    <a class="navbar-brand hidden-sm" href="<?= site_url() ?>">OSPOS</a>
+                    <a class="navbar-brand hidden-sm d-inline-flex align-items-center gap-2" href="<?= site_url() ?>"><img src="<?= base_url('images/logo.png') ?>" alt="" height="28" style="height:28px;width:auto;">BAQALIN</a>
                 </div>
 
                 <div class="navbar-collapse collapse">

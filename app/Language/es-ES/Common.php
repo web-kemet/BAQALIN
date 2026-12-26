@@ -75,8 +75,8 @@ return [
     'unknown'                        => 'Desconocido',
     'view_recent_sales'              => 'Ver Ventas Recientes',
     'welcome'                        => 'Bienvenido(a)',
-    'welcome_message'                => 'Bienvenido(a) a OSPOS. Haz click en un módulo, para empezar.',
+    'welcome_message'                => 'Bienvenido(a) a BAQALIN. Haz click en un módulo, para empezar.',
     'yes'                            => 'Si',
-    'you_are_using_ospos'            => 'Estás usando Open Source Point Of Sale Versión',
+    'you_are_using_ospos'            => 'Estás usando BAQALIN Versión',
     'zip'                            => 'Código Postal',
 ];

@@ -75,7 +75,7 @@ return [
     'unknown'                        => 'ناشناس',
     'view_recent_sales'              => 'مشاهده فروش اخیر',
     'welcome'                        => 'خوش آمدی',
-    'welcome_message'                => 'به OSPOS خوش آمدید ، برای شروع کار ماژول زیر را کلیک کنید',
+    'welcome_message'                => 'به BAQALIN خوش آمدید ، برای شروع کار ماژول زیر را کلیک کنید',
     'yes'                            => '',
     'you_are_using_ospos'            => '',
     'zip'                            => 'کد پستی',

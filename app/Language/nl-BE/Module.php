@@ -29,7 +29,7 @@ return [
     'messages'                   => '',
     'messages_desc'              => '',
     'migrate'                    => 'Migreer',
-    'migrate_desc'               => 'Update de OSPOS database.',
+    'migrate_desc'               => 'Update de BAQALIN database.',
     'office'                     => 'Kantoor',
     'office_desc'                => 'Toon kantoor menu modules.',
     'receivings'                 => 'Orders',

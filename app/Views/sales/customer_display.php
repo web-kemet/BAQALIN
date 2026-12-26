@@ -106,7 +106,7 @@ $cd_language_options = [
                 <?php if (!empty($logo)): ?>
                     <div class="cd-logo"><img src="<?= base_url('uploads/' . esc($logo, 'url')) ?>" alt="<?= esc($company) ?>"></div>
                 <?php else: ?>
-                    <div class="cd-logo"><i class="ti ti-cash-register"></i></div>
+                    <div class="cd-logo"><img src="<?= base_url('images/baqalin-mark-white.png') ?>" alt="BAQALIN"></div>
                 <?php endif; ?>
                 <div>
                     <div class="cd-company"><?= esc($company) ?></div>

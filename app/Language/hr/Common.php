@@ -75,8 +75,8 @@ return [
     'unknown'                        => '',
     'view_recent_sales'              => 'Pogledaj nedavne prodaje',
     'welcome'                        => 'Dobrodošli',
-    'welcome_message'                => 'Dobrodošli u blagajnu otvorenog koda(OSPOS)',
+    'welcome_message'                => 'Dobrodošli u blagajnu otvorenog koda(BAQALIN)',
     'yes'                            => '',
-    'you_are_using_ospos'            => 'Koristite blagajnu otvorenog koda (Open Source Point Of Sale) verziju',
+    'you_are_using_ospos'            => 'Koristite blagajnu otvorenog koda (BAQALIN) verziju',
     'zip'                            => 'Broj pošte',
 ];

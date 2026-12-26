@@ -1,25 +1,23 @@
-## Style Guide
+# BAQALIN Brand Assets
 
-Brand name: `Open Source Point of Sale`\
-Short name: `OSPOS`
+Product name: `BAQALIN`
 
-Font used for lettermark: `Helvetica Light`
+## Files
 
-### Brand Colors
-|   | <img width="100px" src="https://user-images.githubusercontent.com/12870258/120387937-c5d44e00-c32a-11eb-84a4-5c48ed7a0f9f.png"> | <img width="100px" src="https://user-images.githubusercontent.com/12870258/120388003-dd133b80-c32a-11eb-8ff1-92907dbc9b35.png"> |
-|---|---|---|
-| **Colors** | Primary | Secondary |
-| Hexadecimal | # 2c3e50 | # ffffff |
-| RGB decimal | R 44, G 62, B 80 | R 255, G 255, B 255 |
+| File | Use |
+|---|---|
+| `baqalin-mark.png` | Primary mark on light backgrounds (navbar, login page, footer) |
+| `baqalin-mark-white.png` | Mark on dark backgrounds (customer display) |
 
-### Primary logo styles for use on light backgrounds
+The web copies served by the app are in `public/images/`:
+`baqalin-mark.png`, `baqalin-mark-white.png`, `logo.png` (512 px navbar mark) and `favicon.ico`.
 
-|   | <img width="100px" src="logo.svg"> | <img width="100px" src="emblem.svg"> | <img width="100px" src="mark.svg"> | <img width="100px" src="lettermark.svg"> |
-|---|---|---|---|---|
-| **Logo style** | Logo | Emblem | Mark | Lettermark |
+## Colours
 
-### Secondary logo styles or use on dark backgrounds
+The interface uses the theme colours in `public/css/custom-pos.css` (`--pos-primary` is `#2563eb`).
 
-|   | <img width="100px" src="logo-white.svg"> | <img width="100px" src="emblem-white.svg"> | <img width="100px" src="mark-white.svg"> | <img width="100px" src="lettermark-white.svg"> |
-|---|---|---|---|---|
-| **Logo style** | Logo | Emblem | Mark | Lettermark |
+## Rules
+
+- Keep the mark's original proportions. Do not stretch it.
+- Use the white mark only on dark backgrounds.
+- Company logos uploaded in Settings still replace the BAQALIN mark on the login page and on receipts.

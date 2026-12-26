@@ -75,8 +75,8 @@ return [
     'unknown'                        => '未知',
     'view_recent_sales'              => '查看最近的销售情况',
     'welcome'                        => '欢迎',
-    'welcome_message'                => '欢迎使用OSPOS，请点击下面的模块开始使用。',
+    'welcome_message'                => '欢迎使用BAQALIN，请点击下面的模块开始使用。',
     'yes'                            => '',
-    'you_are_using_ospos'            => '您正在使用 Open Source Point Of Sale 版本',
+    'you_are_using_ospos'            => '您正在使用 BAQALIN 版本',
     'zip'                            => '邮政编码',
 ];

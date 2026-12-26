@@ -1230,6 +1230,12 @@ table.sales_table_100 {
 }
 
 .cd-brand .cd-logo img {
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+}
+
+.cd-brand .cd-logo img {
     width: 100%;
     height: 100%;
     object-fit: contain;

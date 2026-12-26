@@ -75,8 +75,8 @@ return [
     'unknown'                        => 'Naməlum',
     'view_recent_sales'              => 'Son Satışlara Bax',
     'welcome'                        => 'Xoş Gəlmisiniz',
-    'welcome_message'                => 'OSPOS-a xoş gəlmisiniz, başlamaq üçün aşağıdakı modullardan birinə klikləyin.',
+    'welcome_message'                => 'BAQALIN-a xoş gəlmisiniz, başlamaq üçün aşağıdakı modullardan birinə klikləyin.',
     'yes'                            => 'Bəli',
-    'you_are_using_ospos'            => 'Siz OSPOS-dan istifadə edirsiniz',
+    'you_are_using_ospos'            => 'Siz BAQALIN-dan istifadə edirsiniz',
     'zip'                            => 'Poçt Kodu',
 ];

@@ -75,8 +75,8 @@ return [
     'unknown'                        => 'ບໍ່ຮູ້',
     'view_recent_sales'              => 'ເບິ່ງການຂາຍລ່າສຸດ',
     'welcome'                        => 'ຍິນດີຕ້ອນຮັບ',
-    'welcome_message'                => 'ຍິນດີຕ້ອນຮັບສູ່ OSPOS, ກົດໂມເດວດ້ານລຸ່ມເພື່ອເລີ່ມ.',
+    'welcome_message'                => 'ຍິນດີຕ້ອນຮັບສູ່ BAQALIN, ກົດໂມເດວດ້ານລຸ່ມເພື່ອເລີ່ມ.',
     'yes'                            => '',
-    'you_are_using_ospos'            => 'ທ່ານກຳລັງໃຊ້ Open Source Point Of Sale ເວີຊັ່ນ',
+    'you_are_using_ospos'            => 'ທ່ານກຳລັງໃຊ້ BAQALIN ເວີຊັ່ນ',
     'zip'                            => 'ລະຫັດໄປສະນີ',
 ];
