@@ -130,7 +130,7 @@ jobs:
               $lastErr = ''
               for ($i = 0; $i -lt 60 -and -not $ok; $i++) {
                   try {
-                      $r = Invoke-WebRequest -Uri 'http://127.0.0.1:8085/' -UseBasicParsing -TimeoutSec 10 -MaximumRedirection 0
+                      $r = Invoke-WebRequest -Uri 'http://127.0.0.1:8085/' -UseBasicParsing -TimeoutSec 10
                       $ok = ($r.StatusCode -eq 200)
                       if (-not $ok) { $lastErr = 'status ' + $r.StatusCode }
                   }
