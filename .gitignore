@@ -101,3 +101,12 @@ auth.json
 
 # Windows installer inputs: runtime ZIPs are large and downloaded by hand (see docs/WINDOWS_INSTALLER.md)
 /packaging/windows/runtime-src/*.zip
+
+# Brand and UI images that the app and the Windows build need (the *.png rule above would hide them)
+!branding/baqalin-mark.png
+!branding/baqalin-mark-white.png
+!public/images/baqalin-mark.png
+!public/images/baqalin-mark-white.png
+!public/images/logo.png
+!public/images/jquery-ui/
+!public/images/jquery-ui/*.png
