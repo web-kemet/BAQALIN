@@ -136,6 +136,10 @@ jobs:
                   }
                   catch {
                       $lastErr = $_.Exception.Message
+                      if ($_.ErrorDetails -and $_.ErrorDetails.Message) {
+                          $body = $_.ErrorDetails.Message
+                          $lastErr += ' BODY: ' + $body.Substring(0, [Math]::Min(800, $body.Length))
+                      }
                       Start-Sleep -Seconds 3
                   }
               }
@@ -143,6 +147,7 @@ jobs:
               Write-Host 'Web app answered 200.'
           }
           catch {
+              Write-Host ('::error title=Smoke test failed::' + ($_.Exception.Message -replace "`r?`n", '%0A'))
               Show-AllLogs
               throw
           }
