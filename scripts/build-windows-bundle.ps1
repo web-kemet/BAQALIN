@@ -133,7 +133,12 @@ $pattern = '<(script|link|img|iframe|source|video|audio)[^>]*\b(src|href)\s*=\s*
 $hits = Get-ChildItem -Path $scanDirs -Recurse -File -Include *.php, *.css, *.js |
     Select-String -Pattern $pattern
 if ($hits) {
-    $hits | Select-Object -First 20 | ForEach-Object { Write-Host ("  {0}:{1}" -f $_.Path, $_.LineNumber) -ForegroundColor Red }
+    $hits | Select-Object -First 20 | ForEach-Object {
+        $snippet = $_.Line.Trim()
+        if ($snippet.Length -gt 180) { $snippet = $snippet.Substring(0, 180) }
+        $rel = $_.Path.Replace($Root, '')
+        Write-Host ("::error::CDN reference {0}:{1} {2}" -f $rel, $_.LineNumber, $snippet) -ForegroundColor Red
+    }
     throw 'External CDN references found. Vendor them under public\assets\vendor and rebuild.'
 }
 Write-Host 'No external asset references found.'
