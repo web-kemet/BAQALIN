@@ -181,6 +181,7 @@ FLUSH PRIVILEGES;
         $envText = @"
 CI_ENVIRONMENT = production
 app.baseURL = 'http://127.0.0.1:$WebPort/'
+app.allowedHostnames = '127.0.0.1,localhost'
 database.default.hostname = '127.0.0.1'
 database.default.port = $DbPort
 database.default.database = '$DbName'
@@ -193,6 +194,14 @@ database.default.DBPrefix = 'ospos_'
         Write-Log 'Wrote app\.env.'
 
         # 5. Encryption and throttle keys. Runs from the PHP folder so the relative extension_dir resolves.
+        # Diagnostics for PHP extension loading (logged to setup.log).
+        $extDir = Join-Path $PhpDir 'ext'
+        if (Test-Path -LiteralPath $extDir) {
+            Get-ChildItem -LiteralPath $extDir -Filter 'php_*.dll' | ForEach-Object { Write-Log ('ext: ' + $_.Name + ' (' + $_.Length + ' bytes)') }
+        }
+        else { Write-Log 'WARNING: runtime\php\ext is missing.' }
+        Invoke-Hidden $PhpExe @('-c', "`"$PhpIni`"", '-m') $PhpDir
+
         Write-Log 'Generating encryption and throttle keys (spark env:provision).'
         # display_errors=stderr makes PHP fatal errors show up in setup.log (php.ini keeps them off for the web runtime).
         Invoke-Hidden $PhpExe @('-c', "`"$PhpIni`"", '-d', 'display_errors=stderr', '-d', 'display_startup_errors=1', "`"$(Join-Path $AppDir 'spark')`"", 'env:provision') $PhpDir
