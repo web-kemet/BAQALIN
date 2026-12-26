@@ -167,7 +167,7 @@ $pos_dir = $pos_is_rtl ? 'rtl' : 'ltr';
             <span class="text-primary">
                 <img src="<?= base_url('images/baqalin-mark.png') ?>" alt="BAQALIN logo" height="20" style="height:20px;width:auto;">
             </span>
-            <span>BAQALIN</span>
+            <span>BAQALIN by Webkemet</span>
         </div>
     </footer>
 

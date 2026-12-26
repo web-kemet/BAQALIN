@@ -7,7 +7,7 @@ use CodeIgniter\Config\BaseConfig;
 class Email extends BaseConfig
 {
     public string $fromEmail  = 'noreply@opensourcepos.org';
-    public string $fromName   = 'Opensource Point of Sale';
+    public string $fromName   = 'BAQALIN';
     public string $recipients = 'blackhole@none.com';
 
     /**
