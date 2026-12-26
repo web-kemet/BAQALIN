@@ -148,6 +148,12 @@ jobs:
           }
           catch {
               Write-Host ('::error title=Smoke test failed::' + ($_.Exception.Message -replace "`r?`n", '%0A'))
+              foreach ($path in '/', '/login', '/index.php') {
+                  $diag = (& curl.exe -sS -i --max-time 20 ('http://127.0.0.1:8085' + $path) 2>&1 | Select-Object -First 40 | Out-String)
+                  Write-Host ('::error title=curl ' + $path + '::' + ($diag.Substring(0, [Math]::Min(2500, $diag.Length)) -replace "`r?`n", '%0A'))
+              }
+              $listing = (Get-ChildItem -LiteralPath (Join-Path $root 'app\public') | ForEach-Object { $_.Name }) -join ', '
+              Write-Host ('::error title=app\public::' + $listing)
               Show-AllLogs
               throw
           }
