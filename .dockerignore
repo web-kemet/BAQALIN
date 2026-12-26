@@ -2,8 +2,6 @@
 .git
 .gitignore
 
-# Sensitive config (user may mount their own)
-app/Config/Email.php
 
 # Build artifacts (rebuilt inside the image; host copies must never leak in)
 node_modules/

@@ -208,7 +208,7 @@ class OSPOSRules
      * Validates a plain filesystem path. Allows colon and backslash for Windows paths.
      * Rejects shell metacharacters and control characters. Spaces are permitted
      * because legitimate directory names may contain them; the path is escaped
-     * with escapeshellarg() at the execution boundary in Email_lib.
+     * with escapeshellarg() wherever the path is passed to a shell command.
      * Uses \A...\z, not ^...$, since $ also matches before a trailing newline.
      *
      * @noinspection PhpUnused

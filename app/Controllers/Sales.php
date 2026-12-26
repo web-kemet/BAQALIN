@@ -3,7 +3,6 @@
 namespace App\Controllers;
 
 use App\Libraries\Barcode_lib;
-use App\Libraries\Email_lib;
 use App\Libraries\Sale_lib;
 use App\Libraries\Tax_lib;
 use App\Libraries\Token_lib;
@@ -30,7 +29,6 @@ class Sales extends Secure_Controller
 {
     protected $helpers = ['file'];
     private Barcode_lib $barcode_lib;
-    private Email_lib $email_lib;
     private Sale_lib $sale_lib;
     private Tax_lib $tax_lib;
     private Token_lib $token_lib;
@@ -50,7 +48,6 @@ class Sales extends Secure_Controller
 
         $this->session = session();
         $this->barcode_lib = new Barcode_lib();
-        $this->email_lib = new Email_lib();
         $this->sale_lib = new Sale_lib();
         $this->tax_lib = new Tax_lib();
         $this->token_lib = new Token_lib();
@@ -484,17 +481,6 @@ class Sales extends Secure_Controller
     {
         $price_work_orders = parse_decimals($this->request->getPost('price_work_orders'));
         $this->sale_lib->set_price_work_orders($price_work_orders);
-        return $this->response->setJSON(['success' => true]);
-    }
-
-    /**
-     * Sets the flag to email receipt to the customer. Used in app/Views/sales/register.php
-     *
-     * @noinspection PhpUnused
-     */
-    public function postSetEmailReceipt(): ResponseInterface
-    {
-        $this->sale_lib->set_email_receipt($this->request->getPost('email_receipt', FILTER_SANITIZE_FULL_SPECIAL_CHARS));
         return $this->response->setJSON(['success' => true]);
     }
 
@@ -995,7 +981,6 @@ class Sales extends Secure_Controller
         $data['cur_rewards_value'] = $this->sale_lib->get_rewards_remainder();
         $data['print_after_sale'] = $this->session->get('sales_print_after_sale');
         $data['price_work_orders'] = $this->sale_lib->is_price_work_orders();
-        $data['email_receipt'] = $this->sale_lib->is_email_receipt();
         $customerId = $this->sale_lib->get_customer();
         $invoiceNumber = $this->sale_lib->get_invoice_number();
         $data["invoice_number"] = $invoiceNumber;
@@ -1245,98 +1230,6 @@ class Sales extends Secure_Controller
         }
     }
 
-    /**
-     * Email PDF invoice to customer. Used in app/Views/sales/form.php, invoice.php, quote.php, tax_invoice.php and work_order.php
-     *
-     * @noinspection PhpUnused
-     */
-    public function getSendPdf(int $saleId, string $type = 'invoice'): ResponseInterface
-    {
-        $personId = $this->session->get('person_id');
-
-        if (!$this->employee->has_grant('reports_sales', $personId)) {
-            return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => lang('Sales.not_authorized')]);
-        }
-
-        $saleData = $this->_load_sale_data($saleId);
-
-        $result = false;
-        $message = lang('Sales.invoice_no_email');
-
-        if (!empty($saleData['customer_email'])) {
-            $to = $saleData['customer_email'];
-            $number = array_key_exists($type . "_number", $saleData) ?  $saleData[$type . "_number"] : "";
-            $subject = lang('Sales.' . $type) . ' ' . $number;
-
-            $text = $this->config['invoice_email_message'];
-            $tokens = [
-                new Token_invoice_sequence($number),
-                new Token_invoice_count('POS ' . $saleData['sale_id']),
-                new Token_customer((array)$saleData)
-            ];
-            $text = $this->token_lib->render($text, $tokens);
-            $saleData['mimetype'] = $this->email_lib->getLogoMimeType();
-
-            // Build img_tag for email views that need it (receipt_email.php)
-            $saleData['img_tag'] = $this->email_lib->buildLogoImgTag();
-
-            // Generate email attachment: invoice in PDF format
-            $view = Services::renderer();
-            $html = $view->setData($saleData)->render("sales/$type" . '_email', $saleData);
-
-            // Load PDF helper
-            helper(['dompdf', 'file']);
-            $filename = sys_get_temp_dir() . '/' . lang('Sales.' . $type) . '-' . str_replace('/', '-', $number) . '.pdf';
-            if (file_put_contents($filename, create_pdf($html)) !== false) {
-                $result = $this->email_lib->sendEmail($to, $subject, $text, $filename);
-            }
-
-            $message = lang($result ? "Sales." . $type . "_sent" : "Sales." . $type . "_unsent") . ' ' . $to;
-        }
-
-        $this->sale_lib->clear_all();
-
-        return $this->response->setJSON(['success' => $result, 'message' => $message, 'id' => $saleId]);
-    }
-
-    /**
-     * Emails sales receipt to customer. Used in app/Views/sales/receipt.php
-     *
-     * @noinspection PhpUnused
-     */
-    public function getSendReceipt(int $saleId): ResponseInterface
-    {
-        $personId = $this->session->get('person_id');
-
-        if (!$this->employee->has_grant('reports_sales', $personId)) {
-            return $this->response->setStatusCode(403)->setJSON(['success' => false, 'message' => lang('Sales.not_authorized')]);
-        }
-
-        $saleData = $this->_load_sale_data($saleId);
-
-        $result = false;
-        $message = lang('Sales.receipt_no_email');
-
-        if (!empty($saleData['customer_email'])) {
-            $saleData['barcode'] = $this->barcode_lib->generate_receipt_barcode($saleData['sale_id']);
-            $saleData['img_tag'] = $this->email_lib->buildLogoImgTag();
-
-            $to = $saleData['customer_email'];
-            $subject = lang('Sales.receipt');
-
-            $view = Services::renderer();
-            $text = $view->setData($saleData)->render('sales/receipt_email');
-
-            $result = $this->email_lib->sendEmail($to, $subject, $text);
-
-            $message = lang($result ? 'Sales.receipt_sent' : 'Sales.receipt_unsent') . ' ' . $to;
-        }
-
-        $this->sale_lib->clear_all();
-
-        return $this->response->setJSON(['success' => $result, 'message' => $message, 'id' => $saleId]);
-    }
-
     private function _load_customer_data(int $customer_id, array &$data, bool $stats = false): array|string|stdClass|null
     {
         $customer_info = '';
@@ -1584,7 +1477,6 @@ class Sales extends Secure_Controller
         $data['amount_change'] = $data['amount_due'] * -1;
 
         $data['comment'] = $this->sale_lib->get_comment();
-        $data['email_receipt'] = $this->sale_lib->is_email_receipt();
 
         if ($customer_info && $this->config['customer_reward_enable']) {
             $data['payment_options'] = $this->sale->get_payment_options(true, true);

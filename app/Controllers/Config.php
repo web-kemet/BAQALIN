@@ -3,7 +3,6 @@
 namespace App\Controllers;
 
 use App\Libraries\Barcode_lib;
-use App\Libraries\Mailchimp_lib;
 use App\Libraries\Receiving_lib;
 use App\Libraries\Sale_lib;
 use App\Libraries\Tax_lib;
@@ -261,33 +260,13 @@ class Config extends Secure_Controller
         $data['image_allowed_types'] = array_combine($image_allowed_types, $image_allowed_types);
         $data['selected_image_allowed_types'] = explode(',', $this->config['image_allowed_types']);
 
-        // Integrations Related fields
-        $data['mailchimp']     = [];
-        $data['smtp_pass_set'] = !empty($this->config['smtp_pass']);
-        $data['msg_pwd_set']   = !empty($this->config['msg_pwd']);
+        // Messaging (SMS) related fields
+        $data['msg_pwd_set'] = !empty($this->config['msg_pwd']);
 
         if (checkEncryption()) {
-            if (!isset($this->encrypter)) {
-                helper('security');
-                $this->encrypter = Services::encrypter();
-            }
-
-            $data['mailchimp']['api_key']     = '';
-            $data['mailchimp']['api_key_set'] = !empty($this->config['mailchimp_api_key']);
-
-            $data['mailchimp']['list_id'] = (isset($this->config['mailchimp_list_id']) && !empty($this->config['mailchimp_list_id']))
-                ? $this->encrypter->decrypt($this->config['mailchimp_list_id'])
-                : '';
-
             // Remove any backup of .env created by check_encryption()
             removeBackup();
-        } else {
-            $data['mailchimp']['api_key']     = '';
-            $data['mailchimp']['api_key_set'] = false;
-            $data['mailchimp']['list_id']     = '';
         }
-
-        $data['mailchimp']['lists'] = $this->_mailchimp();
 
         return view('configs/manage', $data);
     }
@@ -528,58 +507,6 @@ class Config extends Secure_Controller
     }
 
     /**
-     * Saves email configuration. Used in app/Views/configs/email_config.php
-     *
-     * @throws ReflectionException
-     * @noinspection PhpUnused
-     */
-    public function postSaveEmail(): ResponseInterface
-    {
-        $postedPass = (string) $this->request->getPost('smtp_pass');
-
-        if (checkEncryption() && $postedPass !== '') {
-            $password = $this->encrypter->encrypt($postedPass);
-        } else {
-            $password = (string) ($this->config['smtp_pass'] ?? '');
-        }
-
-        $protocol = $this->request->getPost('protocol');
-        $mailpath = $this->request->getPost('mailpath');
-
-        $rules = [
-            'mailpath' => [
-                'label' => lang('Config.email_mailpath'),
-                'rules' => ($protocol === 'sendmail' ? 'required' : 'permit_empty') . '|valid_path_strict'
-            ]
-        ];
-        $messages = [
-            'mailpath' => [
-                'required'          => lang('Config.mailpath_invalid'),
-                'valid_path_strict' => lang('Config.mailpath_invalid')
-            ]
-        ];
-
-        if ($error = $this->validateFields($rules, $messages)) {
-            return $error;
-        }
-
-        $batchSaveData = [
-            'protocol'     => $protocol,
-            'mailpath'     => $mailpath,
-            'smtp_host'    => $this->request->getPost('smtp_host'),
-            'smtp_user'    => $this->request->getPost('smtp_user'),
-            'smtp_pass'    => $password,
-            'smtp_port'    => $this->request->getPost('smtp_port', FILTER_SANITIZE_NUMBER_INT),
-            'smtp_timeout' => $this->request->getPost('smtp_timeout', FILTER_SANITIZE_NUMBER_INT),
-            'smtp_crypto'  => $this->request->getPost('smtp_crypto')
-        ];
-
-        $success = $this->appconfig->batch_save($batchSaveData);
-
-        return $this->response->setJSON(['success' => $success, 'message' => lang('Config.saved_' . ($success ? '' : 'un') . 'successfully')]);
-    }
-
-    /**
      * Saves SMS message configuration. Used in app/Views/configs/message_config.php.
      *
      * @throws ReflectionException
@@ -601,80 +528,6 @@ class Config extends Secure_Controller
             'msg_pwd' => $password,
             'msg_src' => $this->request->getPost('msg_src')
         ];
-
-        $success = $this->appconfig->batch_save($batchSaveData);
-
-        return $this->response->setJSON(['success' => $success, 'message' => lang('Config.saved_' . ($success ? '' : 'un') . 'successfully')]);
-    }
-
-    /**
-     * This function fetches all the available lists from Mailchimp for the given API key
-     */
-    private function _mailchimp(string $api_key = ''): array
-    {
-        $mailchimp_lib = new Mailchimp_lib(['api_key' => $api_key]);
-
-        $result = [];
-
-        $lists = $mailchimp_lib->getLists();
-        if ($lists !== false) {
-            if (is_array($lists) && !empty($lists['lists']) && is_array($lists['lists'])) {
-                foreach ($lists['lists'] as $list) {
-                    $result[$list['id']] = $list['name'] . ' [' . $list['stats']['member_count'] . ']';
-                }
-            }
-        }
-
-        return $result;
-    }
-
-    /**
-     * Gets Mailchimp lists when a valid API key is inserted. Used in app/Views/configs/integrations_config.php
-     *
-     * @noinspection PhpUnused
-     */
-    public function postCheckMailchimpApiKey(): ResponseInterface
-    {
-        $lists = $this->_mailchimp($this->request->getPost('mailchimp_api_key'));
-        $success = count($lists) > 0;
-
-        return $this->response->setJSON([
-            'success'         => $success,
-            'message'         => lang('Config.mailchimp_key_' . ($success ? '' : 'un') . 'successfully'),
-            'mailchimp_lists' => $lists
-        ]);
-    }
-
-    /**
-     * Saves Mailchimp configuration. Used in app/Views/configs/integrations_config.php
-     *
-     * @throws ReflectionException
-     * @noinspection PhpUnused
-     */
-    public function postSaveMailchimp(): ResponseInterface
-    {
-        $postedKey  = (string) $this->request->getPost('mailchimp_api_key');
-        $postedList = (string) $this->request->getPost('mailchimp_list_id');
-
-        if (checkEncryption()) {
-            $api_key = $postedKey !== ''
-                ? $this->encrypter->encrypt($postedKey)
-                : (string) ($this->config['mailchimp_api_key'] ?? '');
-
-            $list_id = $postedList !== ''
-                ? $this->encrypter->encrypt($postedList)
-                : (string) ($this->config['mailchimp_list_id'] ?? '');
-        } else {
-            $api_key = $postedKey !== ''
-                ? (string) $postedKey
-                : (string) ($this->config['mailchimp_api_key'] ?? '');
-
-            $list_id = $postedList !== ''
-                ? (string) $postedList
-                : (string) ($this->config['mailchimp_list_id'] ?? '');
-        }
-
-        $batchSaveData = ['mailchimp_api_key' => $api_key, 'mailchimp_list_id' => $list_id];
 
         $success = $this->appconfig->batch_save($batchSaveData);
 
@@ -1044,7 +897,6 @@ class Config extends Secure_Controller
                 : 'receipt_default',
             'receipt_font_size'             => $this->request->getPost('receipt_font_size', FILTER_SANITIZE_NUMBER_INT),
             'print_delay_autoreturn'        => $this->request->getPost('print_delay_autoreturn', FILTER_SANITIZE_NUMBER_INT),
-            'email_receipt_check_behaviour' => $this->request->getPost('email_receipt_check_behaviour'),
             'print_receipt_check_behaviour' => $this->request->getPost('print_receipt_check_behaviour'),
             'receipt_show_company_name'     => $this->request->getPost('receipt_show_company_name') != null,
             'receipt_show_taxes'            => $this->request->getPost('receipt_show_taxes') != null,
@@ -1117,7 +969,6 @@ class Config extends Secure_Controller
             'sales_quote_format'          => $this->request->getPost('sales_quote_format'),
             'recv_invoice_format'         => $this->request->getPost('recv_invoice_format'),
             'invoice_default_comments'    => $this->request->getPost('invoice_default_comments'),
-            'invoice_email_message'       => $this->request->getPost('invoice_email_message'),
             'line_sequence'               => $this->request->getPost('line_sequence'),
             'last_used_invoice_number'    => $this->request->getPost('last_used_invoice_number', FILTER_SANITIZE_NUMBER_INT),
             'last_used_quote_number'      => $this->request->getPost('last_used_quote_number', FILTER_SANITIZE_NUMBER_INT),

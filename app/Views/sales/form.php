@@ -41,7 +41,6 @@
                 <div class="col-xs-8">
                     <?php if (!empty($sale_info["invoice_number"]) && isset($sale_info['customer_id']) && !empty($sale_info['email'])): ?>
                         <?= form_input(['name' => 'invoice_number', 'size' => 10, 'value' => $sale_info['invoice_number'], 'id' => 'invoice_number', 'class' => 'form-control input-sm']) ?>
-                        <a id="send_invoice" href="javascript:void(0);"><?= lang('Sales.send_invoice') ?></a>
                     <?php else: ?>
                         <?= form_input(['name' => 'invoice_number', 'value' => $sale_info['invoice_number'], 'id' => 'invoice_number', 'class' => 'form-control input-sm']) ?>
                     <?php endif; ?>
@@ -160,23 +159,6 @@
 
 <script type="text/javascript">
     $(document).ready(function() {
-        <?php if (!empty($sale_info['email'])): ?>
-            $('#send_invoice').click(function(event) {
-                if (confirm("<?= lang('Sales.invoice_confirm') . ' ' . $sale_info['email'] ?>")) {
-                    $.get("<?= esc("$controller_name/sendPdf/" . $sale_info['sale_id']) ?>",
-                        function(response) {
-                            BootstrapDialog.closeAll();
-                            $.notify({
-                                message: response.message
-                            }, {
-                                type: response.success ? 'success' : 'danger'
-                            })
-                        }, 'json'
-                    );
-                }
-            });
-        <?php endif; ?>
-
         <?= view('partial/datepicker_locale') ?>
 
         const fill_value_customer = function(event, ui) {

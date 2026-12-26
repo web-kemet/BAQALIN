@@ -30,7 +30,6 @@
  * @var string $mode_label
  * @var string $comment
  * @var bool $print_after_sale
- * @var bool $email_receipt
  * @var bool $price_work_orders
  * @var string $invoice_number
  * @var int $cash_mode
@@ -388,12 +387,6 @@ helper('url');
                         <th style="width: 55%;"><?= lang(ucfirst($controller_name) . '.customer_total') ?></th>
                         <th style="width: 45%; text-align: right;"><?= to_currency($customer_total) ?></th>
                     </tr>
-                    <?php if (!empty($mailchimp_info)) { ?>
-                        <tr>
-                            <th style="width: 55%;"><?= lang(ucfirst($controller_name) . '.customer_mailchimp_status') ?></th>
-                            <th style="width: 45%; text-align: right;"><?= esc($mailchimp_info['status']) ?></th>
-                        </tr>
-                    <?php } ?>
                 </table>
 
                 <?= anchor(
@@ -611,14 +604,6 @@ helper('url');
                                 </label>
                             </div>
 
-                            <?php if (!empty($customer_email)) { ?>
-                                <div class="col-xs-6">
-                                    <label for="email_receipt" class="control-label checkbox">
-                                        <?= form_checkbox(['name' => 'email_receipt', 'id' => 'email_receipt', 'value' => 1, 'checked' => $email_receipt]) ?>
-                                        <?= lang(ucfirst($controller_name) . '.email_receipt') ?>
-                                    </label>
-                                </div>
-                            <?php } ?>
                             <?php if ($mode == 'sale_work_order') { ?>
                                 <div class="col-xs-6">
                                     <label for="price_work_orders" class="control-label checkbox">
@@ -827,12 +812,6 @@ helper('url');
         $('#price_work_orders').change(function() {
             $.post("<?= esc(site_url("$controller_name/setPriceWorkOrders")) ?>", {
                 price_work_orders: $(this).is(':checked')
-            });
-        });
-
-        $('#email_receipt').change(function() {
-            $.post("<?= esc(site_url("$controller_name/setEmailReceipt")) ?>", {
-                email_receipt: $(this).is(':checked')
             });
         });
 

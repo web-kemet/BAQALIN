@@ -1,6 +1,5 @@
 <?php
 
-use Config\OSPOS;
 
 ?>
 
@@ -12,10 +11,7 @@ use Config\OSPOS;
                 <strong>
                     © 2010 - <?= date('Y') ?> ·
                     BAQALIN by Webkemet ·
-                    <?= esc(config('App')->application_version) ?> -
-                    <a target="_blank" href="https://github.com/opensourcepos/opensourcepos/commit/<?= esc(config(OSPOS::class)->commit_sha1) ?>">
-                        <?= esc(substr(config(OSPOS::class)->commit_sha1, 0, 6)); ?>
-                    </a>
+                    <?= esc(config('App')->application_version) ?>
                 </strong>
             </div>
         </div>

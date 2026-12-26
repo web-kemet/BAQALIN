@@ -149,7 +149,7 @@ The build and the first start need internet access (to download base images and 
 
 OpenSourcePOS runs on two runtime secrets:
 
-- `encryption.key` — the AES key that protects stored configuration secrets at rest (the `smtp_pass`, `mailchimp_api_key`, `mailchimp_list_id`, `clcdesq_api_key` and `clcdesq_api_url` values in the `ospos_app_config` table).
+- `encryption.key` — the AES key that protects stored configuration secrets at rest (the SMS gateway password, `msg_pwd`, in the `ospos_app_config` table).
 - `throttle.key` — an HMAC secret used to hash the login rate-limit cache keys.
 
 Both are required for a working installation. You can either supply them yourself, or let `env:provision` generate them.
@@ -193,7 +193,7 @@ Or let `env:provision` generate them for you (as shown in the quick start above)
 ### Key-change and backup caveats
 
 > [!WARNING]
-> Changing `encryption.key` after data is already encrypted will make all stored secrets unreadable (SMTP passwords, API keys, etc.). Always back up the database before changing this key. The `throttle.key` can be changed safely — it only affects login rate limiting.
+> Changing `encryption.key` after data is already encrypted will make all stored secrets unreadable (the SMS gateway password, etc.). Always back up the database before changing this key. The `throttle.key` can be changed safely — it only affects login rate limiting.
 ## Nginx install using Docker
 
 Since OSPOS version `3.3.0` the Docker installation offers a reverse proxy based on Nginx with a Let's Encrypt TLS certificate termination (aka HTTPS connection).

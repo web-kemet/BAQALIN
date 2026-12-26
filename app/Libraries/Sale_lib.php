@@ -414,28 +414,6 @@ class Sale_lib
         }
     }
 
-    public function set_email_receipt(string $email_receipt): void
-    {
-        $this->session->set('sales_email_receipt', $email_receipt);
-    }
-
-    public function clear_email_receipt(): void
-    {
-        $this->session->remove('sales_email_receipt');
-    }
-
-    public function is_email_receipt(): bool
-    {
-        if ($this->config['email_receipt_check_behaviour'] == 'always') {
-            return true;
-        } elseif ($this->config['email_receipt_check_behaviour'] == 'never') {
-            return false;
-        } else { // Remember last setting, session based though
-            return ($this->session->get('sales_email_receipt') == 'true'
-                || $this->session->get('sales_email_receipt') == '1');
-        }
-    }
-
     /**
      * Multiple Payments
      */
@@ -1162,7 +1140,6 @@ class Sale_lib
         $this->clear_table();
         $this->empty_cart();
         $this->clear_comment();
-        $this->clear_email_receipt();
         $this->clear_invoice_number();
         $this->clear_quote_number();
         $this->clear_work_order_number();

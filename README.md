@@ -40,7 +40,6 @@ The features include:
 - Messaging (SMS)
 - Multilanguage
 - Selectable Bootstrap based UI theme with Bootswatch
-- MailChimp integration
 - GDPR ready
 
 ## 🧪 Live Demo
