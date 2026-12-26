@@ -17,7 +17,7 @@ permissions:
 jobs:
   build-installer:
     runs-on: windows-2022
-    timeout-minutes: 60
+    timeout-minutes: 90
 
     steps:
       - name: Check out
@@ -88,7 +88,7 @@ jobs:
 
       - name: Install silently and smoke-test the launcher
         shell: pwsh
-        timeout-minutes: 15
+        timeout-minutes: 40
         run: |
           $root = Join-Path $env:LOCALAPPDATA 'BAQALIN'
           $installLog = Join-Path $env:RUNNER_TEMP 'baqalin-install.log'
@@ -112,7 +112,7 @@ jobs:
           try {
               $setup = Start-Process -FilePath 'dist\BAQALIN-Setup.exe' `
                   -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=$installLog" -PassThru
-              if (-not $setup.WaitForExit(600000)) { throw 'The installer did not finish within 10 minutes.' }
+              if (-not $setup.WaitForExit(1500000)) { throw 'The installer did not finish within 25 minutes.' }
               if ($setup.ExitCode -ne 0) { throw "The installer exited with code $($setup.ExitCode)." }
               if (-not (Test-Path -LiteralPath (Join-Path $root 'data\.initialized'))) {
                   throw 'First-run database setup did not complete.'

@@ -155,14 +155,15 @@ Write-Step 'Assembling dist\app (production files only)'
 if (Test-Path -LiteralPath $Dist) { Remove-Item -LiteralPath $Dist -Recurse -Force }
 New-Item -ItemType Directory -Force -Path $DistApp | Out-Null
 
-# Root-level folders are excluded by full path so that public\resources and vendor\*\tests etc. are not hit by name.
+# Root-level folders are excluded by full path so that public\resources is not hit by name.
+# .github and tests are excluded by name everywhere (vendor packages ship CI files and test suites).
 $excludeDirs = @(
     (Join-Path $Root '.git'), (Join-Path $Root 'node_modules'), (Join-Path $Root 'tests'),
     (Join-Path $Root 'docker'), (Join-Path $Root 'docker-config'), (Join-Path $Root 'build'),
     (Join-Path $Root 'dist'), (Join-Path $Root 'docs'), (Join-Path $Root 'design'),
     (Join-Path $Root 'design-preview'), (Join-Path $Root 'resources'), (Join-Path $Root 'tools'),
     (Join-Path $Root 'scripts'), (Join-Path $Root 'branding'), (Join-Path $Root 'packaging'),
-    (Join-Path $Root 'writable'), (Join-Path $Root 'tests')
+    (Join-Path $Root 'writable'), (Join-Path $Root 'tests'), '.github'
 )
 $excludeDirs = $excludeDirs | Sort-Object -Unique
 $excludeFiles = @(
