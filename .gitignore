@@ -98,3 +98,6 @@ auth.json
 
 # Docker runtime secrets (created by scripts/docker-setup.sh)
 /docker-config/
+
+# Windows installer inputs: runtime ZIPs are large and downloaded by hand (see docs/WINDOWS_INSTALLER.md)
+/packaging/windows/runtime-src/*.zip

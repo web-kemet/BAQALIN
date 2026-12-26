@@ -1,0 +1,28 @@
+# BAQALIN - MariaDB 10.6+ configuration (portable, Windows)
+#
+# {{BASEDIR}}, {{DATADIR}} and {{LOGDIR}} are filled in with the real install folder by
+# tools\init-db.ps1 (first run) and by BAQALIN.exe (every start). The folder can be moved and still work.
+# Port 3307 is used so that a separate MariaDB or MySQL on the PC (port 3306) does not clash.
+# The server listens on 127.0.0.1 only, so it is not reachable from the network.
+
+[client]
+port = 3307
+default-character-set = utf8mb4
+
+[mysqld]
+basedir = "{{BASEDIR}}"
+datadir = "{{DATADIR}}"
+port = 3307
+bind-address = 127.0.0.1
+skip-name-resolve
+character-set-server = utf8mb4
+collation-server = utf8mb4_unicode_ci
+default-storage-engine = InnoDB
+log_error = "{{LOGDIR}}/mariadb-error.log"
+slow-query-log = 0
+
+# Sized for basic store PCs (4-8 GB RAM, shared with Windows and the browser).
+max_connections = 50
+innodb_buffer_pool_size = 128M
+innodb_log_file_size = 48M
+performance_schema = OFF
