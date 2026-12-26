@@ -135,7 +135,8 @@ try {
             if (Test-Path -LiteralPath $MariaData) { Remove-Item -LiteralPath $MariaData -Recurse -Force }
             $createdData = $true
             Write-Log 'Creating MariaDB system tables.'
-            Invoke-Hidden $installDb @("--datadir=`"$MariaData`"", "--basedir=`"$MariaRoot`"") $MariaRoot
+            # mariadb-install-db derives its base directory from its own location; it has no --basedir option.
+            Invoke-Hidden $installDb @("--datadir=`"$MariaData`"") $MariaRoot
         }
 
         # 2. Root password, app database and app user. This file holds passwords and is deleted in 'finally'.
