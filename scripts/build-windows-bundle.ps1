@@ -129,10 +129,17 @@ Write-Step 'Checking for external (CDN) references in the runtime files'
 $scanDirs = @('app\Views', 'public\css', 'public\js', 'public\resources', 'public\assets\vendor') |
     ForEach-Object { Join-Path $Root $_ } |
     Where-Object { Test-Path -LiteralPath $_ }
-$pattern = '<(script|link|img|iframe|source|video|audio)[^>]*\b(src|href)\s*=\s*["'']?https?://|url\(\s*["'']?https?://|@import\s+(url\()?\s*["'']?https?://'
-$hits = Get-ChildItem -Path $scanDirs -Recurse -File -Include *.php, *.css, *.js |
-    Select-String -Pattern $pattern
-if ($hits) {
+# Two rules, so JavaScript APIs such as new URL('https://...') are not reported:
+#   - HTML tags that load a resource (PHP views and JS strings that build HTML)
+#   - CSS url(...) and @import that load a remote resource (CSS files only)
+$tagPattern = '<(script|link|img|iframe|source|video|audio)[^>]*\b(src|href)\s*=\s*["'']?https?://'
+$cssPattern = 'url\(\s*["'']?https?://|@import\s+(url\()?\s*["'']?https?://'
+$hits = @()
+$hits += Get-ChildItem -Path $scanDirs -Recurse -File -Include *.php, *.js |
+    Select-String -Pattern $tagPattern
+$hits += Get-ChildItem -Path $scanDirs -Recurse -File -Include *.css |
+    Select-String -Pattern $cssPattern
+if ($hits.Count -gt 0) {
     $hits | Select-Object -First 20 | ForEach-Object {
         $snippet = $_.Line.Trim()
         if ($snippet.Length -gt 180) { $snippet = $snippet.Substring(0, 180) }
