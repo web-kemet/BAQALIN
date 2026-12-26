@@ -68,6 +68,11 @@ jobs:
           try {
               & ./scripts/build-windows-bundle.ps1
           }
+          catch {
+              # Surface the reason as an annotation so it is visible without opening the raw log.
+              Write-Host ('::error::' + $_.Exception.Message)
+              throw
+          }
           finally {
               Stop-Transcript | Out-Null
           }
