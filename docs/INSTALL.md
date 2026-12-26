@@ -76,6 +76,14 @@ Docker runs natively on Mac and Linux. Windows requires WSL2 to be installed. Pl
 
 ### Quick start
 
+The fastest way on any machine with Docker (Linux, macOS, or Windows with WSL2) is the setup script. It builds the image from this checkout (PHP dependencies, npm and gulp assets are all built inside Docker, so nothing needs to be installed on the host), creates `docker-config/`, generates the two secrets, and starts the stack:
+
+```bash
+./scripts/docker-setup.sh
+```
+
+The manual steps below do the same thing.
+
 ```bash
 # 1. Create the config directory that holds .env (kept out of the image).
 #    chmod 711 lets the container's www-data user traverse the directory

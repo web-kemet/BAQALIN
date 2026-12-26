@@ -95,3 +95,6 @@ auth.json
 /.php-cs-fixer.cache
 /build
 /.claude
+
+# Docker runtime secrets (created by scripts/docker-setup.sh)
+/docker-config/

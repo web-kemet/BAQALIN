@@ -3,7 +3,12 @@ include:
 
 services:
     ospos:
-        image: jekkos/opensourcepos:master
+        # Built from this repository (Dockerfile stage "ospos"), so the image contains the
+        # exact code, vendor/ and built assets of this checkout. Run ./scripts/docker-setup.sh first time.
+        build:
+            context: .
+            target: ospos
+        image: ospos-local:latest
         restart: always
         depends_on:
             - mysql

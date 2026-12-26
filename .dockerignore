@@ -5,10 +5,24 @@
 # Sensitive config (user may mount their own)
 app/Config/Email.php
 
-# Build artifacts
+# Build artifacts (rebuilt inside the image; host copies must never leak in)
 node_modules/
+vendor/
+public/resources/
+public/images/menubar/
 dist/
+build/
 tmp/
+
+# Secrets and runtime state (keys live in docker-config/.env, never in the image)
+docker-config/
+docker/data/
+.env
+.env.*
+!.env.example
+writable/cache/
+writable/logs/*.log
+writable/debugbar/*.json
 *.patch
 patches/
 
@@ -35,9 +49,13 @@ git-svn-diff.py
 branding/
 
 # Build configs (not needed at runtime)
+# Needed by the assets build stage (npm ci + gulp); the runtime stage does not execute them
 package.json
 package-lock.json
 gulpfile.js
+!package.json
+!package-lock.json
+!gulpfile.js
 .env
 .env.*
 docker-config/

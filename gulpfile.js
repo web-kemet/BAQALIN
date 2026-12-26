@@ -10,6 +10,8 @@ import tar from 'gulp-tar';
 import zip from 'gulp-zip';
 
 import { exec } from 'node:child_process';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
 import fs from 'node:fs/promises';
 import { PassThrough, Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
@@ -135,6 +137,37 @@ gulp.task('copy-bootswatch5', function() {
         ], { base: './node_modules/bootswatch5/dist', encoding: false }),
         gulp.dest('public/resources/bootswatch5')
     );
+});
+
+// Bootswatch themes start with an @import of Google Fonts, which would call an external host on every page.
+// OSPOS must run fully offline, so remove that import from the copied CSS. Fonts are self-hosted in public/assets/vendor/fonts.
+gulp.task('strip-external-fonts', async function() {
+    const googleFontsImport = /@import\s+url\(\s*["']?https?:\/\/fonts\.googleapis\.com[^)]*\)\s*;?/gi;
+
+    const cssFiles = (dir) => {
+        if (!existsSync(dir)) {
+            return [];
+        }
+
+        return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+            const entryPath = path.join(dir, entry.name);
+
+            if (entry.isDirectory()) {
+                return cssFiles(entryPath);
+            }
+
+            return entry.name.endsWith('.css') ? [entryPath] : [];
+        });
+    };
+
+    for (const file of [...cssFiles('public/resources/bootswatch'), ...cssFiles('public/resources/bootswatch5')]) {
+        const css = readFileSync(file, 'utf8');
+        const stripped = css.replace(googleFontsImport, '');
+
+        if (stripped !== css) {
+            writeFileSync(file, stripped);
+        }
+    }
 });
 
 // Copy base Bootstrap 3 and Bootstrap 5 stylesheets
@@ -482,8 +515,10 @@ gulp.task('default',
         'clean',
         gulp.parallel(
             'update-licenses',
-            'copy-bootswatch',
-            'copy-bootswatch5',
+            gulp.series(
+                gulp.parallel('copy-bootswatch', 'copy-bootswatch5'),
+                'strip-external-fonts'
+            ),
             'copy-bootstrap',
             'copy-menubar',
             gulp.series(
