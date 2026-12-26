@@ -76,7 +76,8 @@ COPY --from=assets /app/app/Views/partial/header.php /app/app/Views/partial/head
 RUN --mount=type=bind,from=composer:2,source=/usr/bin/composer,target=/usr/local/bin/composer \
     composer --no-interaction --no-plugins --no-scripts check-platform-reqs --lock --no-dev
 
-RUN chown -R root:www-data /app \
+RUN mkdir -p /app/writable/cache /app/writable/logs /app/writable/session /app/writable/backup /app/writable/debugbar /app/writable/uploads/item_pics /app/public/uploads/item_pics \
+    && chown -R root:www-data /app \
     && chmod -R go-w,o= /app \
     && chown -R www-data:www-data /app/writable /app/public/uploads \
     && chmod 750 /app/writable/logs /app/writable/uploads /app/writable/cache /app/public/uploads /app/public/uploads/item_pics \
