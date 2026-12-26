@@ -1,0 +1,119 @@
+name: Windows installer
+
+# Builds BAQALIN-Setup.exe on a Windows runner.
+#   - Manual run (Actions > Windows installer > Run workflow): uploads the installer as a workflow artifact.
+#   - Tag push "win-v*" (for example win-v3.4.4-1): also creates a DRAFT GitHub release with the installer attached.
+# The installer is not code-signed.
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'win-v*'
+
+permissions:
+  contents: read
+
+jobs:
+  build-installer:
+    runs-on: windows-2022
+    timeout-minutes: 60
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up PHP 8.3 and Composer
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: composer:v2
+          extensions: intl, mbstring, mysqli, pdo_mysql, gd, curl, openssl, fileinfo, bcmath, xml
+
+      - name: Install Inno Setup 6
+        shell: pwsh
+        run: choco install innosetup --no-progress -y
+
+      - name: Download PHP 8.3 NTS x64 runtime (checked against the official SHA-256)
+        shell: pwsh
+        run: |
+          $feed  = Invoke-RestMethod -Uri 'https://windows.php.net/downloads/releases/releases.json'
+          $entry = $feed.'8.3'.'nts-vs16-x64'.zip
+          $dest  = Join-Path 'packaging\windows\runtime-src' $entry.path
+          Invoke-WebRequest -Uri ('https://windows.php.net/downloads/releases/' + $entry.path) -OutFile $dest
+          $hash = (Get-FileHash -LiteralPath $dest -Algorithm SHA256).Hash.ToLower()
+          if ($hash -ne $entry.sha256.ToLower()) { throw "PHP ZIP checksum mismatch: $hash" }
+          Write-Host "PHP $($feed.'8.3'.version) verified: $($entry.path)"
+
+      - name: Download MariaDB 10.11.20 LTS runtime (checked against the MariaDB SHA-256)
+        shell: pwsh
+        env:
+          MARIADB_SHA256: aad30008fd9ce30c12366edc6414920d8596e69d7db94de50c63642a6e2982c3
+        run: |
+          $dest = 'packaging\windows\runtime-src\mariadb-10.11.20-winx64.zip'
+          Invoke-WebRequest -Uri 'https://downloads.mariadb.org/rest-api/mariadb/10.11.20/mariadb-10.11.20-winx64.zip' -OutFile $dest
+          $hash = (Get-FileHash -LiteralPath $dest -Algorithm SHA256).Hash.ToLower()
+          if ($hash -ne $env:MARIADB_SHA256) { throw "MariaDB ZIP checksum mismatch: $hash" }
+          Write-Host 'MariaDB 10.11.20 verified.'
+
+      - name: Build the bundle and installer
+        shell: pwsh
+        run: ./scripts/build-windows-bundle.ps1
+
+      - name: Install silently and smoke-test the launcher
+        shell: pwsh
+        run: |
+          $root = Join-Path $env:LOCALAPPDATA 'BAQALIN'
+          Start-Process -FilePath 'dist\BAQALIN-Setup.exe' -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait
+          if (-not (Test-Path -LiteralPath (Join-Path $root 'data\.initialized'))) {
+              Get-Content -LiteralPath (Join-Path $root 'data\setup.log') -ErrorAction SilentlyContinue
+              throw 'First-run database setup did not complete.'
+          }
+          if (-not (Select-String -LiteralPath (Join-Path $root 'app\.env') -Pattern 'encryption.key' -Quiet)) {
+              throw 'encryption.key was not written to app\.env.'
+          }
+
+          $launcher = Start-Process -FilePath (Join-Path $root 'BAQALIN.exe') -PassThru
+          $ok = $false
+          try {
+              for ($i = 0; $i -lt 60 -and -not $ok; $i++) {
+                  try {
+                      $r = Invoke-WebRequest -Uri 'http://127.0.0.1:8085/' -UseBasicParsing -TimeoutSec 5
+                      $ok = ($r.StatusCode -eq 200)
+                  }
+                  catch {
+                      Start-Sleep -Seconds 3
+                  }
+              }
+              if (-not $ok) { throw 'The web app did not answer with HTTP 200 on port 8085.' }
+              Write-Host 'Web app answered 200.'
+          }
+          finally {
+              Get-Content -LiteralPath (Join-Path $root 'data\launcher.log') -ErrorAction SilentlyContinue
+              Stop-Process -Id $launcher.Id -Force -ErrorAction SilentlyContinue
+              & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'tools\stop-processes.ps1') -AppRoot $root
+          }
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BAQALIN-Setup
+          path: dist/BAQALIN-Setup.exe
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Create draft release (tag builds only)
+        if: startsWith(github.ref, 'refs/tags/win-v')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/BAQALIN-Setup.exe \
+            --draft \
+            --title "BAQALIN Windows installer $GITHUB_REF_NAME" \
+            --notes "Unsigned Windows installer. Test on a clean PC before publishing."
