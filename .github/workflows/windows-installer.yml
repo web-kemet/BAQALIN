@@ -63,7 +63,23 @@ jobs:
 
       - name: Build the bundle and installer
         shell: pwsh
-        run: ./scripts/build-windows-bundle.ps1
+        run: |
+          Start-Transcript -Path build-log.txt -Force | Out-Null
+          try {
+              & ./scripts/build-windows-bundle.ps1
+          }
+          finally {
+              Stop-Transcript | Out-Null
+          }
+
+      - name: Upload build log (on failure)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build-log.txt
+          if-no-files-found: warn
+          retention-days: 7
 
       - name: Install silently and smoke-test the launcher
         shell: pwsh
