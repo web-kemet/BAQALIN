@@ -336,8 +336,14 @@ class App extends BaseConfig
             return 'localhost';
         }
 
-        if (in_array($httpHost, $this->allowedHostnames, true)) {
-            return $httpHost;
+        // Compare the hostname without its port, and keep the port the browser used.
+        // Otherwise "localhost:38080" is rejected and the redirects lose the port.
+        $parts    = parse_url('http://' . $httpHost);
+        $hostOnly = is_array($parts) && isset($parts['host']) ? $parts['host'] : $httpHost;
+        $port     = is_array($parts) && isset($parts['port']) ? ':' . $parts['port'] : '';
+
+        if (in_array($hostOnly, $this->allowedHostnames, true)) {
+            return $hostOnly . $port;
         }
 
         // Host not in whitelist - use first configured hostname as fallback
@@ -346,7 +352,7 @@ class App extends BaseConfig
             'Using fallback: ' . $this->allowedHostnames[0]
         );
 
-        return $this->allowedHostnames[0];
+        return $this->allowedHostnames[0] . $port;
     }
 
     private function getEnvString(string $key): ?string

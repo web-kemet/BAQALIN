@@ -50,6 +50,25 @@ class AppTest extends CIUnitTestCase
         $this->assertEquals('www.example.com', $host);
     }
 
+    public function testGetValidHostKeepsPortWhenHostIsValid(): void
+    {
+        $app = new class extends App {
+            public array $allowedHostnames = ['localhost', '127.0.0.1'];
+
+            public function __construct() {}
+        };
+
+        $reflection = new \ReflectionClass($app);
+        $method = $reflection->getMethod('getValidHost');
+        $method->setAccessible(true);
+
+        $_SERVER['HTTP_HOST'] = 'localhost:38080';
+        $this->assertEquals('localhost:38080', $method->invoke($app));
+
+        $_SERVER['HTTP_HOST'] = '127.0.0.1:8085';
+        $this->assertEquals('127.0.0.1:8085', $method->invoke($app));
+    }
+
     public function testGetValidHostReturnsFallbackForInvalidHost(): void
     {
         $app = new class extends App {
