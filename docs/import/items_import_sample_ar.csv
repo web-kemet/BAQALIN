@@ -1,0 +1,4 @@
+﻿Id;Barcode;Item Name;Category;Supplier ID;Cost Price;Unit Price;Tax 1 Name;Tax 1 Percent;Tax 2 Name;Tax 2 Percent;Reorder Level;Description;Allow Alt Description;Item has Serial Number;Image;HSN;location_stock
+0;6281000123456;قهوة عربية 250 غ;قهوة;;85;120;ضريبة;10;;;5;قهوة محمصة متوسطة;;;;;10
+0;6281000987654;شاي أحمر 1 كغ;شاي;;150;210;ضريبة;10;;;5;شاي أسود فاخر;;;;;20
+0;6281000555111;جبنة بيضاء 500 غ;ألبان;;90;135;ضريبة;1;;;10;جبنة طرية;;;;;15
